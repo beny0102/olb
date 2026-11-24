@@ -146,16 +146,19 @@ dependency), which is why the workspace ignore file is copied one level up.
 Each phase must leave the previous one working. There is no "big rewrite" slot in this plan.
 
 **Current position:** phase 1 is implemented through tier 1, the score merge,
-the privacy baseline and the per-player box score for league games. A seeded
-game can be scored offline in `/score`, synced to the API and followed in the
-viewer, but no pilot league has exercised it in production. Realtime is SSE plus
-polling: one API replica by default, or Redis Pub/Sub fan-out and shared login
-counters behind a Caddy gateway for a multi-replica deployment (ADR 0010, ADR
-0011). The viewer has a 3D pitch view, not a full 3D field with animated plays.
+the privacy baseline, the per-player box score for league games and a
+cookie-selected Spanish/English UI (ADR 0012). A seeded game can be scored
+offline in `/score`, synced to the API and followed in the viewer, but no pilot
+league has exercised it in production. Realtime is SSE plus polling: one API
+replica by default, or Redis Pub/Sub fan-out and shared login counters behind a
+Caddy gateway for a multi-replica deployment (ADR 0010, ADR 0011). The viewer
+has a 3D pitch view, not a full 3D field with animated plays.
 The supervised pilot checklist is
 [docs/release-phase-1.md](docs/release-phase-1.md); the 2026-11-23 synthetic run
 and its P-01 to P-12 evidence are in
-[docs/pilot-run-2026-11-23.md](docs/pilot-run-2026-11-23.md).
+[docs/pilot-run-2026-11-23.md](docs/pilot-run-2026-11-23.md), and the repeat on
+the two-replica package is in
+[docs/pilot-scaled-2026-11-23.md](docs/pilot-scaled-2026-11-23.md).
 
 > **Deviation on record:** the compatibility surface (contract, API, viewer, portal) was built
 > before the league ERP. The order actually followed, and why, is [ADR 0003](docs/adr/0003-build-order.md).
@@ -202,10 +205,11 @@ Design-only phase, so the most useful contribution right now is **review of the 
 - License: [Apache-2.0](LICENSE), no open-core, no CLA.
 - Sign-off required ([DCO](https://developercertificate.org/)), not a contributor agreement.
 - Conventional Commits; ADRs for decisions that are hard to reverse.
-- Documentation and code in English; the product UI ships in Spanish first.
-  String extraction and a second locale are the next product priority after the
-  per-player box score (BL-07); the hardcoded Spanish copy is a known Phase 1
-  limit, not a shipped i18n system.
+- Documentation and code in English; the product UI defaults to Spanish and
+  offers an English catalog. Add every user-facing string to both catalogs in
+  `olb-web/src/lib/i18n/messages/`; the i18n tests reject missing keys, empty
+  values and mismatched interpolation placeholders. The approach and its SEO
+  trade-off are recorded in [ADR 0012](docs/adr/0012-i18n-cookie-catalog.md).
 
 ## Acknowledgements
 

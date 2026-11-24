@@ -158,7 +158,7 @@ Guardar en una carpeta fuera del repositorio:
 - El consentimiento sintético no tiene validez legal ni debe copiarse a producción.
 - No se prueban cámaras, video, ni trayectorias reales.
 - Una sola réplica de API en este guion: SSE y el throttle de login viven en
-  proceso. El paquete escalado tiene su propio smoke; repetir el piloto contra
-  dos réplicas queda pendiente.
+  proceso. El paquete escalado repitió el flujo con dos réplicas; ver
+  [`pilot-scaled-2026-11-23.md`](pilot-scaled-2026-11-23.md).
 - El objetivo es functional y operativo; carga, latencia multi-dispositivo y
   seguridad de red se prueban aparte.

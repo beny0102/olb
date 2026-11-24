@@ -603,6 +603,7 @@ Architecture Decision Records in `docs/adr/`, one per irreversible or expensive-
 | [0009](adr/0009-consolidate-scorer-into-web.md) | Consolidate the scorekeeper into the web app | Accepted |
 | [0010](adr/0010-realtime-transport-phase-1.md) | Phase 1 realtime transport: SSE and polling | Accepted |
 | [0011](adr/0011-multi-replica-redis.md) | Multi-replica API with Redis Pub/Sub and a Caddy gateway | Accepted |
+| [0012](adr/0012-i18n-cookie-catalog.md) | Cookie-selected locale with a flat message catalog | Accepted |
 
 ### 15.2 Contract compatibility
 
@@ -618,7 +619,9 @@ Apache-2.0, DCO sign-off, Conventional Commits, no CLA. Anyone may fork and host
 
 ## 16. Glossary (ES ↔ EN)
 
-The documentation and code are in English; the product UI ships in Spanish first.
+The documentation and code are in English; the product UI defaults to Spanish
+and offers an English catalog through a cookie-selected locale
+([ADR 0012](adr/0012-i18n-cookie-catalog.md)).
 
 | ES | EN | ES | EN |
 | --- | --- | --- | --- |

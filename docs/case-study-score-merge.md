@@ -80,18 +80,20 @@ window. There is no pilot league and no known device with production drafts.
   to 16.4.6; `next build` no longer prints `SecurityFatalError`.
 - **No CI for the retired scorer.** API, web and contract run in GitHub Actions;
   `olb-scorer` has no workflow, so its green suite is local evidence only.
-- **One API replica.** SSE remains in-process; the deploy package runs a single
-  API process. Accepted for Phase 1 in
-  [ADR 0010](adr/0010-realtime-transport-phase-1.md).
+- **One API replica in the basic package.** SSE stays in-process there, accepted
+  in [ADR 0010](adr/0010-realtime-transport-phase-1.md). The optional scaled
+  package adds Redis Pub/Sub, a shared login throttle and a Caddy gateway under
+  [ADR 0011](adr/0011-multi-replica-redis.md); it passed a synthetic
+  two-replica pilot with reservations, but not a real league.
 - **No WebSocket transport.** The viewer keeps polling as a fallback, and SSE is
   a one-way replacement for the contract's snapshot + delta. Accepted for Phase 1
   in ADR 0010.
 - **Privacy baseline only.** Public rosters and stats hide full names until an
   organization admin records a guardian consent; there is no self-service
   player portal, automated retention or erasure workflow yet.
-- **In-process login throttle.** Five failed attempts per IP and email, thirty
-  per IP, in a fifteen-minute window. A second API replica needs a shared
-  limiter.
+- **Login throttle.** Five failed attempts per IP and email, thirty per IP, in a
+  fifteen-minute window. It is in-process in the basic package and Redis-backed
+  in the scaled package, so a second replica does not weaken it.
 - **No real pitch tracks.** The viewer draws synthetic trajectories until
   `olb-vision` ships.
 - **Legacy drafts are manual.** A device that cannot run tag `v0.1.0-legacy`

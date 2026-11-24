@@ -77,12 +77,18 @@ back the database does, so it is a last resort and needs the league's consent.
 ## Known limits
 
 - The basic package runs one API replica; SSE and the login throttle are
-  in-process. The scaled package is tested locally but has not been piloted.
+  in-process. The scaled package passed a synthetic two-replica pilot with
+  reservations (partial offline segment, no observed final transition without a
+  reload, amendment exercised through the API), but has not been piloted with a
+  real league.
 - No video, no real pitch tracks, no full-field animated plays.
 - Self-service privacy controls and video retention are not built.
 - The per-player box score covers league games with a roster; it has no fielding
   line and no player history.
-- Spanish copy is hardcoded; there is no second locale (BL-07).
+- The UI has a Spanish/English catalog and a cookie switcher
+  ([ADR 0012](adr/0012-i18n-cookie-catalog.md)); key parity, empty values,
+  placeholders and literal key usage are checked by the i18n tests, but no
+  native-speaker review has been done.
 - Legacy drafts from a device that cannot run `v0.1.0-legacy` must be re-entered
   or finished before cutover.
 
@@ -94,5 +100,11 @@ host, the backup drill restores the expected row counts, the privacy smoke shows
 pilot league signs off on the rollback procedure.
 
 The synthetic run on 2026-11-23 passed P-01 to P-11 and the backup/restore half
-of P-12; the code rollback rehearsal and a real-league sign-off remain open. See
+of P-12. The code rollback half is covered by the separate
+[rollback drill](rollback-drill-2026-11-23.md). The two-replica package was
+exercised with 500 streams and a 20-second heartbeat soak; see
+[`sse-load-2026-11-23.md`](sse-load-2026-11-23.md). The scaled package then
+repeated the pilot flow with two API replicas and passed P-01 to P-12 with
+reservations; see [`pilot-scaled-2026-11-23.md`](pilot-scaled-2026-11-23.md).
+A real-league sign-off remains open. See
 [`pilot-run-2026-11-23.md`](pilot-run-2026-11-23.md).
