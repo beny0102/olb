@@ -45,16 +45,20 @@ Finally, unknown payload fields and the client-supplied `actor.id` were visible 
    consumer implemented the WebSocket messages, 0.3 corrects a surface that was
    specified but never implemented, within `0.x`, instead of bumping the major.
 
-3. **Amendments identify their target by id.**
+3. **Amendments identify their target by id, and the API normalises the cursor.**
    `amendment.payload.targetId` is the UUIDv7 of the amended event and is
-   authoritative when present; `targetSeq` remains a compatibility cursor. A
-   consumer that enforces the log rejects an amendment unless the target exists
-   in the same game and precedes the amendment in `seq` order, the target is not
-   itself an amendment, envelope `revisionOf` names an earlier event in the same
-   game, and a `revisionOf` chain never cycles. `payload.replacement` accepts
-   only `null` and is deprecated; to replace an event, append the corrected
-   event with `revisionOf` set to the event it supersedes. A superseded or
-   voided event is skipped by the fold, but its `seq` still counts.
+   authoritative when present; `targetSeq` remains a compatibility cursor. When
+   `targetId` is present the API resolves the target by id and rewrites
+   `targetSeq` to the target's real `seq` before storing, so an offline scorer
+   that only knows its local sequence is never rejected for a stale cursor. A
+   `targetId` that is unknown in the game or does not resolve to an event
+   returns 400; a target that exists in another game returns 409; amending an
+   amendment returns 400. The target must precede the amendment in `seq` order,
+   envelope `revisionOf` must name an earlier event in the same game, and a
+   `revisionOf` chain never cycles. `payload.replacement` accepts only `null`
+   and is deprecated; to replace an event, append the corrected event with
+   `revisionOf` set to the event it supersedes. A superseded or voided event is
+   skipped by the fold, but its `seq` still counts.
 
 4. **Batter destination on a ball in play is normative.**
    When `runnersAdvanced` has an entry with `from: "B"`, that entry is
@@ -141,9 +145,10 @@ Finally, unknown payload fields and the client-supplied `actor.id` were visible 
   web folds can still behave differently from the normative text. AUD-CON-05
   and AUD-CON-06 need no fold change: the live outs cap and the derived count
   are already the implemented behaviour.
-- The API must enforce the amendment cross-event rules on append: a missing,
-  cross-game, forward or amendment target is rejected instead of folded. The
-  schema can only validate shape and the target UUID.
+- The API enforces the amendment cross-event rules on append: a missing,
+  cross-game, forward or amendment target is rejected instead of folded, and a
+  stale client `targetSeq` is normalised from `targetId` rather than refused.
+  The schema can only validate shape and the target UUID.
 - Unknown event types survive storage and reads, but a consumer still on 0.2.0
   rejects them. Readers must upgrade before a producer starts writing new
   types, and a fold must count their `seq` without applying them.
