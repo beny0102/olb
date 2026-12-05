@@ -172,20 +172,23 @@ than creating a separate package.
 
 ## Consequences
 
-- Consumers pin contract v0.4.0 by tag or SHA in CI; the working-tree `file:`
+- `olb-api` and `olb-web` pin contract v0.4.0 in CI; the working-tree `file:`
   dependency remains a local-development convenience. The tag is cut with the
   release, not by this ADR.
 - Users see corrected behaviour: the current batter advances, a configured
   seven-inning or mercy game can close as completed at its own regulation, and
   a non-forfeit final score must match the plays.
-- Append validation is stricter. An `inning.end` that disagrees with the
-  projection, a `game.end` with the wrong score, or a `game.resume` from a
-  live game can be rejected. A scorer built before 0.4.0 with a cached old
-  payload can receive a 400 until it upgrades.
-- The API and web replace their folds with the package, and the demo fold is
-  removed. Until adoption lands, the copies remain debt and can still
-  disagree; the Phase 3 exit criterion is met only when consumers pin 0.4.0
-  and the duplicated folds are deleted.
+- Append validation is stricter. The API rejects an inconsistent `inning.end`,
+  `game.end` or `game.resume` with 400 using the domain's `validateEvent`; the
+  web runs the same validation before persisting locally. A scorer built
+  before 0.4.0 with a cached old payload can receive a 400 until it upgrades.
+- The API and web adopted the package and deleted their folds, including the
+  demo fold. The API removed 858 net lines under `src/` and the web removed
+  729; the Phase 3 exit criterion is met, with both consumers pinned to
+  0.4.0.
+- The public `/boxscore` keeps its shape through an API adapter that supplies
+  labels, jerseys and position labels; a player without roster identity gets a
+  safe label.
 - The domain does not detect batting out of order. The scaled pilot's
   synthetic generator batted out of order, and the domain still counts plate
   appearances by lineup slot. Detecting it needs explicit lineup-turn state,
