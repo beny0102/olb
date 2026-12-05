@@ -1,6 +1,6 @@
 # OLB workspace status
 
-**Updated:** 2026-12-04
+**Updated:** 2026-12-05
 **Phase:** 1 (scorekeeping) complete for synthetic pilots, including i18n, SSE
 load coverage and the two-replica run. No real league and no production deploy.
 
@@ -23,14 +23,34 @@ legacy draft exporter; the local archive SHA-256 is
 
 ## Hardening
 
-Phase 0 of the 2026-12-04 remediation plan is complete on `hardening/fase-0`
-branches in `olb-api`, `olb-web` and this repository, pending owner approval to
-merge and push. The audit verdict, findings register and phase plan are in
+Phase 0 of the 2026-12-04 remediation plan is merged and CI is green. Phase 1
+(security and privacy) is implemented on `hardening/fase-1` branches in
+`olb-api`, `olb-web` and this repository, pending owner approval to merge and
+push. The audit verdict, findings register and phase plan are in
 [`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Phase 0 covered
 pilot dump protection, an ephemeral test stack, the full API and web suites and
-builds, CI Postgres/Redis and a contract pin, non-blocking lint, the 146-item
-register and the versioned workspace files. Phase 1 (security and privacy) is
-next.
+builds, CI Postgres/Redis and a contract pin, non-blocking lint, the 154-item
+register and the versioned workspace files. Phase 2 (contract v0.3) is next.
+
+## Verification (2026-12-05, Phase 1)
+
+- API (`hardening/fase-1`; security branch and privacy branch merged, plus
+  review fixes; 23 commits): 42 files / 319 tests passed with Postgres and
+  Redis, 0 skipped; typecheck and build clean; lint unchanged at 10 baseline
+  errors; `npm audit --omit=dev` 0. Migration 004 applied cleanly to a copy of
+  the scaled-pilot dump (132 events readable; state and box score 200).
+- Web (`hardening/fase-1`; 10 commits): 43 files / 461 tests; typecheck and
+  build clean; lint unchanged at 44; audit 0; security headers verified with
+  `curl`; CSP Report-Only produced no console violations.
+- Integrated smoke (ephemeral Postgres, seeded league with random passwords):
+  anonymous `GET /games/:id/events` masked note text, tags, an unknown field and
+  `actor.id` with `X-OLB-Projection: redacted`; org admin saw full text with
+  `no-store`; invalid token 401; public viewer showed "Texto privado"; admin
+  free-text search found note text and tags; a permanent redaction returned 201
+  and the admin view then showed "[redacted]"; verifier got masked roster
+  entries (`#2`) and 403 on identified export.
+- Not verified: real `age` encryption (age not installed; flow tested with a
+  stub); 390 px screenshots of the new admin panels.
 
 ## Verification (2026-12-04, Phase 0)
 
@@ -134,9 +154,9 @@ release notes.
 
 ## Next step
 
-Merge and push the Phase 0 `hardening/fase-0` branches after owner approval,
-then confirm the first GitHub Actions run (API with Postgres/Redis and the
-contract pin `v0.2.0`). Start Phase 1 (security and privacy) from the register
-in [`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Before a real
+Review and approve the Phase 1 `hardening/fase-1` branches, then merge and push
+them and confirm the GitHub Actions run (API with Postgres/Redis and the
+contract pin `v0.2.0`). Start Phase 2 (contract v0.3) from the register in
+[`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Before a real
 league, close BL-09 (native-speaker copy review and a consent-backed pilot);
 BL-08 remains deferred.

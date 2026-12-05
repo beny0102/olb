@@ -3,6 +3,29 @@
 Newest first. This file records workspace-level events; repository history
 lives in each repository's git log.
 
+## 2026-12-05
+
+- Phase 0 `hardening/fase-0` branches merged and CI green.
+- Implemented Phase 1 (security and privacy) on `hardening/fase-1` branches in
+  `olb-api`, `olb-web` and `olb-whitepaper`, pending owner approval to merge
+  and push. API: 42 files / 319 tests with Postgres and Redis, 0 skipped,
+  typecheck and build clean, lint 10 baseline errors, audit 0; migration 004
+  applied to a copy of the scaled-pilot dump. Web: 43 files / 461 tests,
+  typecheck and build clean, lint 44, audit 0, security headers verified with
+  `curl`, CSP Report-Only produced no console violations.
+- Integrated smoke: anonymous events masked free text, an unknown field and
+  `actor.id` with `X-OLB-Projection: redacted`; org admin saw full text with
+  `no-store`; invalid token 401; the public viewer showed "Texto privado"; the
+  admin search found note text and tags; a permanent redaction returned 201 and
+  the admin view showed "[redacted]"; the verifier got masked roster entries
+  (`#2`) and 403 on identified export.
+- Amended ADR 0013 with the schema-derived public projection, redaction
+  limits, legacy-game claim, and export status; updated the findings register
+  with Phase 0/1 statuses and eight follow-up rows across SEC, PRIV, WEB and
+  OPS.
+- Not verified: real `age` encryption (age not installed; flow tested with a
+  stub); 390 px screenshots of the new admin panels.
+
 ## 2026-12-04
 
 - Completed the read-only audit of the whitepaper, contract, API, web and
