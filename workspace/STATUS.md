@@ -26,11 +26,38 @@ legacy draft exporter; the local archive SHA-256 is
 Phase 0 of the 2026-12-04 remediation plan is merged and CI is green. Phase 1
 (security and privacy) is implemented on `hardening/fase-1` branches in
 `olb-api`, `olb-web` and this repository, pending owner approval to merge and
-push. The audit verdict, findings register and phase plan are in
+push. Phase 2 (contract v0.3) is implemented and consumer-verified on
+`hardening/fase-2` branches in `olb-contract`, `olb-api`, `olb-web` and this
+repository, also pending approval; Phase 3 (shared domain) is next. The audit
+verdict, findings register and phase plan are in
 [`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Phase 0 covered
 pilot dump protection, an ephemeral test stack, the full API and web suites and
 builds, CI Postgres/Redis and a contract pin, non-blocking lint, the 154-item
-register and the versioned workspace files. Phase 2 (contract v0.3) is next.
+register and the versioned workspace files.
+
+## Verification (2026-12-05, Phase 2)
+
+- Contract (`hardening/fase-2`; 15 commits): 0.3.0; TypeScript 46/46 tests,
+  Python 41 passed, generated output clean. Open event types, SSE realtime
+  schema, `amendment.targetId` with the `targetSeq` normalisation rule,
+  normative batter/outs/count/lifecycle semantics, `x-olb-private` and
+  `PRIVATE_FIELDS`, CHANGELOG and stricter CI. Tag `v0.3.0` to be created on
+  merge.
+- API (`hardening/fase-2`; 5 commits): unknown types accepted, stored and
+  ignored by the fold; amendment/revision cross-event validation with
+  `targetSeq` normalisation; SSE frames validated against the contract; private
+  fields from `PRIVATE_FIELDS`, including `actor.id`; CI pinned to `v0.3.0`;
+  42 files / 328 tests with Postgres and Redis; typecheck and build clean; lint
+  10 baseline errors; audit 0.
+- Web (`hardening/fase-2`; 4 commits): undo by `targetId`; contract-validated
+  SSE frames; `parseAnyEvent` on reads; `game.start` sends home/away/rules; the
+  contract version label comes from the package; CI pinned to `v0.3.0`; 43
+  files / 468 tests; typecheck and build clean; lint 44 baseline; audit 0.
+- End-to-end multi-device check against a real API on an ephemeral database:
+  device A's ball (seq 1) and device B's strike (seq 2); A's undo sent a stale
+  `targetSeq` 2 with the `targetId` of its ball, returned 201, stored
+  `targetSeq` 1 and left the count 0-1 (A's ball voided, B's strike kept); the
+  retry was idempotent; an unknown `targetId` returned 400.
 
 ## Verification (2026-12-05, Phase 1)
 
@@ -154,9 +181,10 @@ release notes.
 
 ## Next step
 
-Review and approve the Phase 1 `hardening/fase-1` branches, then merge and push
-them and confirm the GitHub Actions run (API with Postgres/Redis and the
-contract pin `v0.2.0`). Start Phase 2 (contract v0.3) from the register in
+Review and approve the Phase 1 `hardening/fase-1` and Phase 2
+`hardening/fase-2` branches, then merge and push them, confirm the GitHub
+Actions run and create the contract tag `v0.3.0` on merge. Start Phase 3
+(shared domain) from the register in
 [`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Before a real
 league, close BL-09 (native-speaker copy review and a consent-backed pilot);
 BL-08 remains deferred.

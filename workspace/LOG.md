@@ -5,6 +5,27 @@ lives in each repository's git log.
 
 ## 2026-12-05
 
+- Verified Phase 2 consumers against contract 0.3.0. Contract
+  (`hardening/fase-2`, 15 commits): TypeScript 46/46, Python 41 passed,
+  generated output clean; open event types, SSE realtime schema,
+  `amendment.targetId` with `targetSeq` normalisation, normative semantics,
+  `x-olb-private` and `PRIVATE_FIELDS`, CHANGELOG and stricter CI; tag
+  `v0.3.0` to be created on merge.
+- API (`hardening/fase-2`, 5 commits): unknown types accepted, stored and
+  ignored by the fold; amendment/revision cross-event validation with
+  `targetSeq` normalisation; SSE frames validated against the contract; private
+  fields from `PRIVATE_FIELDS`, including `actor.id`; CI pinned to `v0.3.0`;
+  42 files / 328 tests with Postgres and Redis, typecheck and build clean,
+  lint 10 baseline, audit 0.
+- Web (`hardening/fase-2`, 4 commits): undo by `targetId`; contract-validated
+  SSE frames; `parseAnyEvent` on reads; `game.start` sends home/away/rules; the
+  contract version label comes from the package; CI pinned to `v0.3.0`; 43
+  files / 468 tests, typecheck and build clean, lint 44 baseline, audit 0.
+- End-to-end multi-device check against a real API on an ephemeral database:
+  device A's ball (seq 1) and device B's strike (seq 2); A's undo sent a stale
+  `targetSeq` 2 with the `targetId` of its ball, returned 201, stored
+  `targetSeq` 1 and left the count 0-1 (A's ball voided, B's strike kept); the
+  retry was idempotent; an unknown `targetId` returned 400.
 - Phase 0 `hardening/fase-0` branches merged and CI green.
 - Implemented Phase 1 (security and privacy) on `hardening/fase-1` branches in
   `olb-api`, `olb-web` and `olb-whitepaper`, pending owner approval to merge
