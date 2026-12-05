@@ -606,6 +606,7 @@ Architecture Decision Records in `docs/adr/`, one per irreversible or expensive-
 | [0012](adr/0012-i18n-cookie-catalog.md) | Cookie-selected locale with a flat message catalog | Accepted |
 | [0013](adr/0013-personal-data-in-the-event-log.md) | Personal data in the event log | Accepted |
 | [0014](adr/0014-contract-0-3.md) | Contract 0.3: open event types, SSE realtime frames and amendment targets | Accepted |
+| [0015](adr/0015-shared-baseball-domain.md) | Shared baseball domain in the contract package | Accepted |
 
 ### 15.2 Contract compatibility
 
