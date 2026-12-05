@@ -1,0 +1,118 @@
+# OLB workspace status
+
+**Updated:** 2026-12-04
+**Phase:** 1 (scorekeeping) complete for synthetic pilots, including i18n, SSE
+load coverage and the two-replica run. No real league and no production deploy.
+
+## Repositories
+
+| Repository | Branch | State |
+| --- | --- | --- |
+| `olb-contract` | `main` | pushed; tag `v0.2.0` |
+| `olb-api` | `main` | pushed; `a9bdd4d` (SSE budget) |
+| `olb-web` | `main` | pushed; `cc3ed39` (i18n) |
+| `olb-whitepaper` | `main` | pushed; `2439b4e` (release evidence) |
+| `olb-scorer` | `main` | retired, local only; archive at `archives/olb-scorer-v0.1.0-legacy.tar.gz` |
+| `olb-sim`, `olb-vision` | `main` | Phase 0 scaffolds, unchanged |
+
+The Phase 1 release keeps the scorer in `olb-web` at `/score`. The standalone
+`olb-scorer` is not published or deployed. Its tag `v0.1.0-legacy` remains the
+legacy draft exporter; the local archive SHA-256 is
+`e8a12f4152af25192ced3c1ccafd75a109169227222a4d786d6953792216e5a1`.
+`v0.1.0-rc.3` is the latest pushed tag; `rc.4` is not tagged yet.
+
+## Hardening
+
+Phase 0 of the 2026-12-04 remediation plan is in progress. The audit verdict,
+findings register and phase plan are in
+[`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Phase 0 covers
+baseline protection and reproducible verification; product changes start in
+Phase 1. Phase 0 work is in progress on `hardening/fase-0` branches in
+`olb-api`, `olb-web` and this repository.
+
+## Verification (2026-11-23, local)
+
+- Contract: 20 TypeScript tests, 21 Python tests, generated output clean.
+- API: 32 files, 264 passed with Postgres and Redis; typecheck and build clean.
+  Includes concurrent migrations, cross-replica SSE, shared login limits, SSE
+  budget/heartbeat and per-player box score.
+- Web: 40 files, 441 passed; typecheck and production build clean with Next
+  16.4.6. Includes i18n parity, placeholder, usage and timezone tests.
+- Scorer legacy: 19 files, 211 passed; typecheck and production build clean.
+- Dependency audit: API, web and scorer report 0 vulnerabilities.
+- i18n: cookie-selected Spanish/English catalogs across portal, scorer, setup and
+  admin. `<html lang>` and copy switch without a URL change; all app routes are
+  dynamic because the root layout reads the locale cookie.
+- SSE budget: `SSE_MAX_CONNECTIONS` defaults to 500 per API process and
+  `SSE_HEARTBEAT_MS` to 15000. Over-cap streams get 503 and the viewer falls back
+  to polling; `/health` reports `realtime.sse.active/max`.
+- SSE load: 500 streams × 10 events on one replica gave p95 27.25 ms; 500 streams
+  split 250/250 across two replicas × 20 events gave p95 44.6 ms across 10,500
+  frames; the 20-second idle soak delivered 500 heartbeats. Report:
+  `olb-whitepaper/docs/sse-load-2026-11-23.md`.
+- Rollback: rc.3 API and web built and ran against the migrated database; smoke
+  routes and a new game with a note passed. Report:
+  `olb-whitepaper/docs/rollback-drill-2026-11-23.md`.
+- Basic pilot: P-01 to P-11 pass; P-12 backup/restore passes. Report:
+  `olb-whitepaper/docs/pilot-run-2026-11-23.md`.
+- Scaled pilot: P-01 to P-12 pass with reservations on game 201. 132 unique
+  events, lastSeq 131, final 1–0, nine batting and one pitching line per side.
+  Offline segment covered 12 of 54 outs; P-08's final transition was verified
+  after reload; P-09 amendment/substitution was exercised through the API and
+  fold. Report: `olb-whitepaper/docs/pilot-scaled-2026-11-23.md`.
+- Privacy: public roster masked as `#2`; guardian consent `Tutor Escalado`
+  published `Alejandro Aguilar`; revocation returned to `#2` with `revoked:1`.
+- Bundle: one game, 132 plays, 144,871 bytes, SHA-256
+  `5d9cba611029807d36354f776b93d76b247d4f7f5fd8818f2410b51d8d83f418`;
+  clean import skipped 0.
+- Backup/restore: 43,882-byte dump restored into a clean database with 8 games,
+  72 players, 132 events and 3 migrations. SHA-256
+  `05db7ad44c2bb02a184b493d69f0900fcf0c643885bc9b8a9598969c57a441e6`.
+
+## Runtime
+
+- `olb-postgres` is running on `127.0.0.1:5432`.
+- The scaled stack and its database were stopped and removed after the pilot; the
+  basic pilot database `olb_pilot_auto` and its dump are kept for review.
+- API, web, Redis and the scaled stack are stopped. Host Caddy on port 3400 was
+  not touched.
+- No production deploy, cutover or legacy draft migration was performed.
+
+## Backlog
+
+Ordered by current priority. IDs are stable enough to reference in commits and
+release notes.
+
+| ID | Priority | Item | State |
+| --- | --- | --- | --- |
+| BL-01 | Done | Multi-replica API support: shared SSE fan-out, shared login throttle, gateway and migration safety. | rc.3; ADR 0011 and `docs/plan-multi-replica.md` |
+| BL-02 | Done | Run the fictional pilot: nine innings offline from a phone, live second screen, amendment/verification and bundle export/import. | Basic P-01 to P-11; scaled P-01 to P-12 with reservations |
+| BL-03 | Done | Decide the fate of `olb-scorer`. | Archived locally, repo retained, not published |
+| BL-04 | Done | Add a per-player game box score: batting and pitching lines derived from the event log, privacy-safe labels, hidden names by default. | `169af74`, `cb8b4ab`; API and viewer verified |
+| BL-05 | Done | Add SSE connection budget, heartbeats, stream timeouts and load/soak coverage for the scaled package. | `a9bdd4d`; 500-stream and 20-second soak reports |
+| BL-06 | Done | Rehearse the code rollback to the previous tag and repeat the pilot against the scaled stack. | Rollback drill plus `pilot-scaled-2026-11-23.md` |
+| BL-07 | Done | Extract UI strings and add a second locale. | `cc3ed39`; ADR 0012, 441 web tests |
+| BL-08 | Backlog | Video retention: 7-day default, access control, deletion path and consent records for video. | Specified, not implemented; deferred |
+| BL-09 | Before a real league | Native-speaker review of the Spanish/English copy and a pilot with real participant/guardian consent. | Open |
+
+## Product decisions
+
+- Public name consent remains an **admin-mediated league workflow**, not
+  self-service. The league must obtain participant/guardian approval before
+  recording it; the platform stores and enforces the record, and the admin UI
+  states that responsibility.
+- Self-service consent and erasure are not planned before a real league; the
+  admin `force` delete remains the erasure path.
+- Video retention is deferred to BL-08.
+- The scaled package is the supported path beyond one API replica; the basic
+  package stays Redis-free.
+
+## Next step
+
+Complete Phase 0 of the hardening plan in
+[`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md): protect the pilot
+dumps, make the full suite and builds reproducible with an ephemeral database,
+add Postgres and Redis to CI, pin the contract in CI, and land the findings
+register. Then start Phase 1 (security and privacy). Before a real league,
+close BL-09 (native-speaker copy review and a consent-backed pilot); BL-08
+remains deferred.
