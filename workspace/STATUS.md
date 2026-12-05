@@ -32,12 +32,25 @@ repository, also pending approval. Phase 3 (shared domain) is implemented and
 verified on `hardening/fase-3` branches in `olb-contract`, `olb-api`, `olb-web`
 and this repository, pending approval. Phase 4 (API integrity) is implemented
 and verified on `hardening/fase-4` in `olb-api` and this repository, pending
-approval; Phase 5 (offline scorer and the web follow-ups) is next. The audit
-verdict, findings register and phase plan are in
+approval. Phase 5 (offline scorer and web client robustness) is implemented and
+verified on `hardening/fase-5` in `olb-web`, `olb-api` and this repository,
+pending approval; Phase 6 (code quality) is next. The audit verdict, findings
+register and phase plan are in
 [`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Phase 0 covered
 pilot dump protection, an ephemeral test stack, the full API and web suites and
-builds, CI Postgres/Redis and a contract pin, non-blocking lint, the 165-item
+builds, CI Postgres/Redis and a contract pin, non-blocking lint, the 171-item
 register and the versioned workspace files.
+
+## Verification (2026-12-05, Phase 5)
+
+- Web (`hardening/fase-5`; six scorer commits, three viewer commits and one
+  merge, built in parallel): 53 files / 552 tests; typecheck clean; lint 40
+  (below the 44 baseline); build clean; audit 0. `fake-indexeddb` was added as
+  a devDependency for IndexedDB tests.
+- API (`hardening/fase-5`; 1 commit): `/auth/me` adds
+  `scoringOrganizations`; 67 files / 476 tests with Postgres and Redis.
+- Not verified: browser QA of the offline flow because the browser extension
+  was offline; a Playwright scorer flow is planned for Phase 6.
 
 ## Verification (2026-12-05, Phase 4)
 
@@ -229,10 +242,10 @@ release notes.
 ## Next step
 
 Review and approve the Phase 1 `hardening/fase-1`, Phase 2 `hardening/fase-2`,
-Phase 3 `hardening/fase-3` and Phase 4 `hardening/fase-4` branches, then merge
-and push them, confirm the GitHub Actions runs and create the contract tags
-`v0.3.0` and `v0.4.0` on merge. Start Phase 5 (offline scorer and web
-follow-ups) from the register in
+Phase 3 `hardening/fase-3`, Phase 4 `hardening/fase-4` and Phase 5
+`hardening/fase-5` branches, then merge and push them, confirm the GitHub
+Actions runs and create the contract tags `v0.3.0` and `v0.4.0` on merge. Start
+Phase 6 (code quality) from the register in
 [`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Before a real
 league, close BL-09 (native-speaker copy review and a consent-backed pilot);
 BL-08 remains deferred.

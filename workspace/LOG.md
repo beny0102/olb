@@ -5,6 +5,19 @@ lives in each repository's git log.
 
 ## 2026-12-05
 
+- Verified Phase 5 offline scorer and web client robustness on `olb-web`
+  `hardening/fase-5` (six scorer commits, three viewer commits and one merge):
+  53 files / 552 tests, typecheck clean, lint 40 (below the 44 baseline),
+  build clean, audit 0. Added Web Locks with a BroadcastChannel fallback,
+  IndexedDB v2 migrations and storage persistence, terminal outbox failures
+  with 2 s→60 s backoff and local-only discard, service-worker precache and
+  update prompt, explicit offline-data clearing on logout, paged live catch-up
+  with SSE retry, and finer API failure mapping. `fake-indexeddb` added as a
+  devDependency.
+- API (`hardening/fase-5`, 1 commit): `/auth/me` returns
+  `scoringOrganizations`; 67 files / 476 tests with Postgres and Redis.
+- Browser QA of the offline flow was not possible because the browser
+  extension was offline; a Playwright scorer flow is planned for Phase 6.
 - Verified Phase 4 API integrity on `olb-api` `hardening/fase-4` (50 commits).
   Data integrity, service concurrency and operability were built in parallel,
   integrated, then reviewed twice: the first review found 7 P1 and about 20 P2;
