@@ -34,12 +34,36 @@ and this repository, pending approval. Phase 4 (API integrity) is implemented
 and verified on `hardening/fase-4` in `olb-api` and this repository, pending
 approval. Phase 5 (offline scorer and web client robustness) is implemented and
 verified on `hardening/fase-5` in `olb-web`, `olb-api` and this repository,
-pending approval; Phase 6 (code quality) is next. The audit verdict, findings
-register and phase plan are in
+pending approval. Phase 6 (code quality) is implemented and verified on
+`hardening/fase-6` in `olb-web`, `olb-api` and `olb-contract`, pending approval;
+Phase 7 (deploy and ops) is next. The audit verdict, findings register and
+phase plan are in
 [`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Phase 0 covered
 pilot dump protection, an ephemeral test stack, the full API and web suites and
-builds, CI Postgres/Redis and a contract pin, non-blocking lint, the 171-item
+builds, CI Postgres/Redis and a contract pin, non-blocking lint, the 174-item
 register and the versioned workspace files.
+
+## Verification (2026-12-05, Phase 6)
+
+- Web (`hardening/fase-6`; admin, scorer/portal and e2e branches built in
+  parallel, merged without conflicts, plus integration commits): admin
+  monoliths split (`catalog-lists` 2,014 lines into section modules,
+  `admin-console` 1,878 → 315, `users-console` 1,382 → 140) and the scoring
+  page 1,078 → 301; lint 0 problems and blocking; `noUnusedLocals` and
+  `noUnusedParameters` on; 58 files / 604 unit tests; coverage about 30% with
+  thresholds; Playwright 19/19 (Chromium) with the API mocked; enforced
+  nonce-based CSP with zero violations; self-hosted OFL fonts (build needs no
+  network); PWA PNG icons; Next 16.5.0 and Tailwind 4.3.5; the portal header
+  keeps the league name visible at 1280 (screenshots reviewed at 1280/390);
+  audit 0.
+- API (`hardening/fase-6`; 10 commits): lint 0 and blocking; stable error
+  `code` field; `Retry-After` and `X-Request-Id` exposed; dev watch script;
+  viewer role defined; patch updates (Nest 11.2.12, Vitest 5.1.2);
+  `listSeasons` paged in SQL; slug validation; memory store refused in
+  production; CI with SHA-pinned actions, coverage thresholds (82/73/89/84) and
+  a Docker build job; 68 files / 516 tests with Postgres and Redis; build
+  clean; audit 0.
+- Contract (`hardening/fase-6`): CI actions pinned by SHA; 96 tests.
 
 ## Verification (2026-12-05, Phase 5)
 
@@ -242,10 +266,10 @@ release notes.
 ## Next step
 
 Review and approve the Phase 1 `hardening/fase-1`, Phase 2 `hardening/fase-2`,
-Phase 3 `hardening/fase-3`, Phase 4 `hardening/fase-4` and Phase 5
-`hardening/fase-5` branches, then merge and push them, confirm the GitHub
-Actions runs and create the contract tags `v0.3.0` and `v0.4.0` on merge. Start
-Phase 6 (code quality) from the register in
+Phase 3 `hardening/fase-3`, Phase 4 `hardening/fase-4`, Phase 5
+`hardening/fase-5` and Phase 6 `hardening/fase-6` branches, then merge and push
+them, confirm the GitHub Actions runs and create the contract tags `v0.3.0` and
+`v0.4.0` on merge. Start Phase 7 (deploy and ops) from the register in
 [`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Before a real
 league, close BL-09 (native-speaker copy review and a consent-backed pilot);
 BL-08 remains deferred.

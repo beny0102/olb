@@ -5,6 +5,23 @@ lives in each repository's git log.
 
 ## 2026-12-05
 
+- Verified Phase 6 code quality. Web (`hardening/fase-6`; admin, scorer/portal
+  and e2e branches built in parallel, plus integration commits): admin and
+  scoring monoliths split (`catalog-lists` 2,014 lines into section modules,
+  `admin-console` 1,878 → 315, `users-console` 1,382 → 140, scoring page
+  1,078 → 301); lint 0 and blocking; 58 files / 604 unit tests; coverage about
+  30% with thresholds; Playwright 19/19 with a mocked API; enforced nonce-based
+  CSP with zero violations; self-hosted OFL fonts; PWA PNG icons; Next 16.5.0
+  and Tailwind 4.3.5; screenshots reviewed at 1280/390; audit 0.
+- API (`hardening/fase-6`, 10 commits): lint 0 and blocking; stable error
+  codes; `Retry-After` and `X-Request-Id` exposed; dev watch script; viewer
+  read-only role; SQL-paged seasons; slug validation; production memory-store
+  guard; CI with SHA-pinned actions, coverage thresholds and a Docker build
+  job; 68 files / 516 tests with Postgres and Redis; build clean; audit 0.
+  Contract CI actions pinned by SHA; 96 tests.
+- Register: 27 Phase 6 rows closed; AUD-SEC-09 partial (`unsafe-eval`,
+  `unsafe-inline` styles, bearer token in `localStorage`); AUD-DOM-14 accepted
+  limitation; AUD-OPS-09 remains open; three follow-ups added; 174 rows.
 - Verified Phase 5 offline scorer and web client robustness on `olb-web`
   `hardening/fase-5` (six scorer commits, three viewer commits and one merge):
   53 files / 552 tests, typecheck clean, lint 40 (below the 44 baseline),
