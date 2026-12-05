@@ -28,12 +28,40 @@ Phase 0 of the 2026-12-04 remediation plan is merged and CI is green. Phase 1
 `olb-api`, `olb-web` and this repository, pending owner approval to merge and
 push. Phase 2 (contract v0.3) is implemented and consumer-verified on
 `hardening/fase-2` branches in `olb-contract`, `olb-api`, `olb-web` and this
-repository, also pending approval; Phase 3 (shared domain) is next. The audit
-verdict, findings register and phase plan are in
+repository, also pending approval. Phase 3 (shared domain) is implemented and
+verified on `hardening/fase-3` branches in `olb-contract`, `olb-api`, `olb-web`
+and this repository, pending approval; Phase 4 (API integrity) is next. The
+audit verdict, findings register and phase plan are in
 [`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Phase 0 covered
 pilot dump protection, an ephemeral test stack, the full API and web suites and
-builds, CI Postgres/Redis and a contract pin, non-blocking lint, the 154-item
+builds, CI Postgres/Redis and a contract pin, non-blocking lint, the 157-item
 register and the versioned workspace files.
+
+## Verification (2026-12-05, Phase 3)
+
+- Contract (`hardening/fase-3`; 3 commits): 0.4.0 with
+  `@olb/contract/domain`; 96/96 tests including 28 golden games (two real
+  synthetic logs plus edge cases); Python 41 passed; generated and `dist/`
+  output fresh.
+- API (`hardening/fase-3`; 4 commits): the local fold, finish and standings
+  were deleted; box score and season stats come from the domain with adapters;
+  append validation uses `validateEvent`; a real-log regression against the
+  pre-adoption projections shows state differing only in the corrected
+  `batter` and additive fields, identical box-score values, identical
+  standings, and stats differing by +1 run for eight batters with home runs
+  (AUD-DOM-05); 43 files / 337 tests with Postgres and Redis; build clean;
+  lint 10 baseline; audit 0; CI pinned to `v0.4.0`.
+- Web (`hardening/fase-3`; 8 commits): scorer fold, rules, finish, lineup,
+  viewer linescore, demo fold and projection types come from the domain;
+  lineups 9–12; seven-inning games close as completed; local validation before
+  persisting; 28/28 golden fixtures pass through the scorer and viewer paths;
+  44 files / 462 tests; build clean (15 routes); lint 44 baseline; audit 0; CI
+  pinned to `v0.4.0`.
+- Browser QA on an ephemeral stack: the scorer setup renders the rules card
+  (innings editable) and adds a 10th batter; the public game page and portal
+  render without console errors; the header shows contract 0.4.0.
+- Not verified: a full nine-inning game scored through the UI after adoption
+  (covered by the golden fixtures and unit tests).
 
 ## Verification (2026-12-05, Phase 2)
 
@@ -181,10 +209,10 @@ release notes.
 
 ## Next step
 
-Review and approve the Phase 1 `hardening/fase-1` and Phase 2
-`hardening/fase-2` branches, then merge and push them, confirm the GitHub
-Actions run and create the contract tag `v0.3.0` on merge. Start Phase 3
-(shared domain) from the register in
+Review and approve the Phase 1 `hardening/fase-1`, Phase 2 `hardening/fase-2`
+and Phase 3 `hardening/fase-3` branches, then merge and push them, confirm the
+GitHub Actions runs and create the contract tags `v0.3.0` and `v0.4.0` on
+merge. Start Phase 4 (API integrity) from the register in
 [`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Before a real
 league, close BL-09 (native-speaker copy review and a consent-backed pilot);
 BL-08 remains deferred.

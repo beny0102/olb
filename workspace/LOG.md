@@ -5,6 +5,28 @@ lives in each repository's git log.
 
 ## 2026-12-05
 
+- Verified Phase 3 shared domain against contract 0.4.0. Contract
+  (`hardening/fase-3`, 3 commits): 0.4.0 with `@olb/contract/domain`, 96/96
+  tests including 28 golden games (two real synthetic logs plus edge cases),
+  Python 41 passed, generated and `dist/` output fresh.
+- API (`hardening/fase-3`, 4 commits): local fold, finish and standings
+  deleted; box score and season stats from the domain with adapters; append
+  validation via `validateEvent`; real-log regression against pre-adoption
+  projections: state differs only in the corrected `batter` and additive
+  fields, box-score values identical, standings identical, stats +1 run for
+  eight batters with home runs (AUD-DOM-05); 43 files / 337 tests with Postgres
+  and Redis, build clean, lint 10 baseline, audit 0, CI pinned to `v0.4.0`.
+- Web (`hardening/fase-3`, 8 commits): scorer fold, rules, finish, lineup,
+  viewer linescore, demo fold and projection types from the domain; lineups
+  9–12; seven-inning games close as completed; local validation before
+  persisting; 28/28 golden fixtures through scorer and viewer paths; 44 files /
+  462 tests, build clean (15 routes), lint 44 baseline, audit 0, CI pinned to
+  `v0.4.0`.
+- Browser QA on an ephemeral stack: scorer setup renders the rules card
+  (innings editable) and adds a 10th batter; public game page and portal render
+  without console errors; header shows contract 0.4.0.
+- Not verified: a full nine-inning game scored through the UI after adoption
+  (covered by golden fixtures and unit tests).
 - Verified Phase 2 consumers against contract 0.3.0. Contract
   (`hardening/fase-2`, 15 commits): TypeScript 46/46, Python 41 passed,
   generated output clean; open event types, SSE realtime schema,
