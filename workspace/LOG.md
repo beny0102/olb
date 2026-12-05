@@ -18,8 +18,17 @@ lives in each repository's git log.
 - Protected the five pilot dumps: copied to `archives/pilot-dumps-2026-11/`
   with mode 600, `SHA256SUMS` verified, and the originals set to 600. The
   default seven-day retention in `backup.sh` would have deleted them.
-- Started Phase 0 of the remediation plan: baseline protection, reproducible
-  verification and this register.
+- Completed Phase 0 on `hardening/fase-0` branches, pending owner approval to
+  merge and push. API: ephemeral test stack (`olb-test`, Postgres 55432, Redis
+  56379, tmpfs), 32 files / 264 tests passed with 0 skipped, typecheck and
+  build clean, lint 10 errors in warn mode, audit 0; CI adds Postgres/Redis,
+  pins contract `v0.2.0`, lint and audit. Web: typecheck clean, 40 files / 441
+  tests passed, production build clean (15 routes), lint 44 findings in warn
+  mode (ESLint 10 peer warnings from `eslint-config-next` are non-blocking),
+  audit 0; CI pins contract `v0.2.0`, lint and audit.
+- Landed the 146-item register (1 P0, 44 P1, 75 P2, 26 P3) and the versioned
+  workspace files. GitHub Actions was not run locally; the first real CI run
+  happens after merge and push. Phase 1 (security and privacy) is next.
 
 ## 2026-11-23
 

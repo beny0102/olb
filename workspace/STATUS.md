@@ -23,12 +23,37 @@ legacy draft exporter; the local archive SHA-256 is
 
 ## Hardening
 
-Phase 0 of the 2026-12-04 remediation plan is in progress. The audit verdict,
-findings register and phase plan are in
-[`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Phase 0 covers
-baseline protection and reproducible verification; product changes start in
-Phase 1. Phase 0 work is in progress on `hardening/fase-0` branches in
-`olb-api`, `olb-web` and this repository.
+Phase 0 of the 2026-12-04 remediation plan is complete on `hardening/fase-0`
+branches in `olb-api`, `olb-web` and this repository, pending owner approval to
+merge and push. The audit verdict, findings register and phase plan are in
+[`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Phase 0 covered
+pilot dump protection, an ephemeral test stack, the full API and web suites and
+builds, CI Postgres/Redis and a contract pin, non-blocking lint, the 146-item
+register and the versioned workspace files. Phase 1 (security and privacy) is
+next.
+
+## Verification (2026-12-04, Phase 0)
+
+- API (`hardening/fase-0`; `29fa4eb`, `9fdc2fd`, `d346a5f` plus a README fix):
+  ephemeral `deploy/docker-compose.test.yml` (project `olb-test`, Postgres
+  `127.0.0.1:55432`, Redis `127.0.0.1:56379`, tmpfs) with
+  `npm run test:services:up|down`; 32 files / 264 tests passed, 0 skipped;
+  typecheck and build clean; lint 10 errors in warn mode (9 `no-unused-vars`,
+  1 `no-useless-assignment`); `npm audit --omit=dev` 0. CI runs Postgres/Redis,
+  pins `olb-contract` `v0.2.0`, and adds non-blocking lint and a high-level
+  audit.
+- Web (`hardening/fase-0`; `1bcd7ef`, `b69c160`): typecheck clean; 40 files /
+  441 tests passed; production build clean with Next 16.4.6 (15 routes: 1
+  static, 14 dynamic); lint 44 findings in warn mode (21 errors, 23 warnings;
+  21 `react-hooks/set-state-in-effect`, 12 `no-unused-vars`, 8
+  `exhaustive-deps`); `npm audit --omit=dev` 0. CI pins `olb-contract`
+  `v0.2.0` and adds non-blocking lint and audit.
+- Web ESLint 10 makes plugins bundled by `eslint-config-next` emit peer
+  warnings (they declare support through ESLint 9); `npm ci` and lint work.
+- Whitepaper (`hardening/fase-0`): findings register with 146 items (1 P0,
+  44 P1, 75 P2, 26 P3) and versioned workspace files.
+- GitHub Actions was not executed locally; the first real CI run happens when
+  the branches are merged and pushed.
 
 ## Verification (2026-11-23, local)
 
@@ -109,10 +134,9 @@ release notes.
 
 ## Next step
 
-Complete Phase 0 of the hardening plan in
-[`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md): protect the pilot
-dumps, make the full suite and builds reproducible with an ephemeral database,
-add Postgres and Redis to CI, pin the contract in CI, and land the findings
-register. Then start Phase 1 (security and privacy). Before a real league,
-close BL-09 (native-speaker copy review and a consent-backed pilot); BL-08
-remains deferred.
+Merge and push the Phase 0 `hardening/fase-0` branches after owner approval,
+then confirm the first GitHub Actions run (API with Postgres/Redis and the
+contract pin `v0.2.0`). Start Phase 1 (security and privacy) from the register
+in [`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Before a real
+league, close BL-09 (native-speaker copy review and a consent-backed pilot);
+BL-08 remains deferred.
