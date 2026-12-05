@@ -604,6 +604,7 @@ Architecture Decision Records in `docs/adr/`, one per irreversible or expensive-
 | [0010](adr/0010-realtime-transport-phase-1.md) | Phase 1 realtime transport: SSE and polling | Accepted |
 | [0011](adr/0011-multi-replica-redis.md) | Multi-replica API with Redis Pub/Sub and a Caddy gateway | Accepted |
 | [0012](adr/0012-i18n-cookie-catalog.md) | Cookie-selected locale with a flat message catalog | Accepted |
+| [0013](adr/0013-personal-data-in-the-event-log.md) | Personal data in the event log | Accepted |
 
 ### 15.2 Contract compatibility
 
