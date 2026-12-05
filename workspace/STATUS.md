@@ -30,12 +30,31 @@ push. Phase 2 (contract v0.3) is implemented and consumer-verified on
 `hardening/fase-2` branches in `olb-contract`, `olb-api`, `olb-web` and this
 repository, also pending approval. Phase 3 (shared domain) is implemented and
 verified on `hardening/fase-3` branches in `olb-contract`, `olb-api`, `olb-web`
-and this repository, pending approval; Phase 4 (API integrity) is next. The
-audit verdict, findings register and phase plan are in
+and this repository, pending approval. Phase 4 (API integrity) is implemented
+and verified on `hardening/fase-4` in `olb-api` and this repository, pending
+approval; Phase 5 (offline scorer and the web follow-ups) is next. The audit
+verdict, findings register and phase plan are in
 [`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Phase 0 covered
 pilot dump protection, an ephemeral test stack, the full API and web suites and
-builds, CI Postgres/Redis and a contract pin, non-blocking lint, the 157-item
+builds, CI Postgres/Redis and a contract pin, non-blocking lint, the 165-item
 register and the versioned workspace files.
+
+## Verification (2026-12-05, Phase 4)
+
+- API (`hardening/fase-4`; 50 commits): data integrity, service concurrency
+  and operability were built in parallel, integrated, then reviewed twice. The
+  first review found 7 P1 and about 20 P2; the second found 5 P1, of which one
+  was not applicable (unreleased migrations), one moved to the web phase and
+  one was documented as a Phase 7 limitation; the rest were fixed. 66 files /
+  470 tests with Postgres and Redis; typecheck and build clean; lint 10
+  baseline; audit 0. All ten migrations, including 005, 005b–e and 006,
+  applied to a copy of the scaled-pilot dump with checksums: 132 events
+  intact, final away 1 – home 0, `games.seq` 131; a direct `UPDATE` on
+  `events` was rejected and deleting a user with audit rows succeeded. The API
+  on the migrated pilot database answered `/health/ready`, `/standings`, state
+  and box score with 200 and wrote JSON logs without PII.
+- Web: unaffected; typecheck green, API response shapes unchanged (additive
+  headers and query parameters only).
 
 ## Verification (2026-12-05, Phase 3)
 
@@ -209,10 +228,11 @@ release notes.
 
 ## Next step
 
-Review and approve the Phase 1 `hardening/fase-1`, Phase 2 `hardening/fase-2`
-and Phase 3 `hardening/fase-3` branches, then merge and push them, confirm the
-GitHub Actions runs and create the contract tags `v0.3.0` and `v0.4.0` on
-merge. Start Phase 4 (API integrity) from the register in
+Review and approve the Phase 1 `hardening/fase-1`, Phase 2 `hardening/fase-2`,
+Phase 3 `hardening/fase-3` and Phase 4 `hardening/fase-4` branches, then merge
+and push them, confirm the GitHub Actions runs and create the contract tags
+`v0.3.0` and `v0.4.0` on merge. Start Phase 5 (offline scorer and web
+follow-ups) from the register in
 [`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Before a real
 league, close BL-09 (native-speaker copy review and a consent-backed pilot);
 BL-08 remains deferred.

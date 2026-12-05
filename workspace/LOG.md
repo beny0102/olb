@@ -5,6 +5,22 @@ lives in each repository's git log.
 
 ## 2026-12-05
 
+- Verified Phase 4 API integrity on `olb-api` `hardening/fase-4` (50 commits).
+  Data integrity, service concurrency and operability were built in parallel,
+  integrated, then reviewed twice: the first review found 7 P1 and about 20 P2;
+  the second found 5 P1, of which one was not applicable (unreleased
+  migrations), one moved to the web phase and one was documented as a Phase 7
+  limitation; the rest were fixed. 66 files / 470 tests with Postgres and
+  Redis, typecheck and build clean, lint 10 baseline, audit 0.
+- All ten API migrations, including 005, 005b–e and 006, applied to a copy of
+  the scaled-pilot dump with checksums: 132 events intact, final away 1 – home
+  0, `games.seq` 131; a direct `UPDATE` on `events` was rejected and deleting a
+  user with audit rows succeeded. The API on the migrated pilot database
+  answered `/health/ready`, `/standings`, state and box score with 200 and
+  wrote JSON logs without PII.
+- Web unaffected by Phase 4: typecheck green, response shapes unchanged
+  (additive headers and query parameters only). Phase 5 (offline scorer and web
+  follow-ups) is next.
 - Verified Phase 3 shared domain against contract 0.4.0. Contract
   (`hardening/fase-3`, 3 commits): 0.4.0 with `@olb/contract/domain`, 96/96
   tests including 28 golden games (two real synthetic logs plus edge cases),
