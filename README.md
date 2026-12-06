@@ -301,10 +301,12 @@ P-12 definitions in [docs/pilot-fictional.md](docs/pilot-fictional.md).
 
 **npm 12 lockfile note.** npm 12 defaults to `allow-remote=none`, which blocks
 the `@tailwindcss/oxide-wasm32-wasi` remote tarball during
-`npm install --package-lock-only` in `olb-web`. Regenerate the lockfile with
-`npm install --package-lock-only --allow-remote=all` (or use npm 11) and commit
-the result; do not hand-edit lock entries. Normal `npm ci` uses the committed
-lockfile and needs no flag.
+`npm install --package-lock-only` in `olb-web`. Prefer regenerating the
+lockfile with npm 11, the version CI uses. If you must use npm 12, pass
+`--allow-remote=all` to that single command only, review the lockfile diff
+before committing, and do not change the default in your npm configuration.
+Do not hand-edit lock entries. Normal `npm ci` uses the committed lockfile and
+needs no flag.
 
 ## Acknowledgements
 
