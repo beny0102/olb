@@ -94,15 +94,15 @@ install path.
 
 ## What works without cameras
 
-| Capability | `basic` (canonical) | `demo` | `vision` (reserved) |
+| Capability | `basic` (canonical) | `demo` | `vision` (planned) |
 | --- | :---: | :---: | :---: |
-| Seasons, teams, rosters | ✅ | ✅ | ✅ |
-| Live play-by-play from a phone | ✅ | ✅ | ✅ |
-| Line score, standings, season stats | ✅ | ✅ | ✅ |
-| Per-player box score | ✅ (league games) | ✅ (seeded league) | ✅ (league games) |
-| 3D pitch view (synthetic trajectory) | — | ✅ | measured |
+| Seasons, teams, rosters | ✅ | ✅ | planned |
+| Live play-by-play from a phone | ✅ | ✅ | planned |
+| Line score, standings, season stats | ✅ | ✅ | planned |
+| Per-player box score | ✅ (league games) | ✅ (seeded league) | planned |
+| 3D pitch view (synthetic trajectory) | — | ✅ | planned |
 | 3D field with animated plays | — | planned | planned |
-| Pitch location, speed, break | — | seeded | measured |
+| Pitch location, speed, break | — | seeded | planned |
 | Multi-camera 3D trajectory | — | — | planned |
 
 Eligibility windows, configurable tiebreaks and `statsVersion` pinning are
