@@ -59,13 +59,7 @@ wait_for() {
 up() {
   init_env
   # The build context is the workspace root, so the ignore file must live there.
-  # The canonical API and web Dockerfiles consume the tracked @olb/contract
-  # build under dist/, which the shared ignore file excludes as build output.
-  # Re-include that one tracked artifact for the demo images.
-  {
-    cat "$ROOT/docker/workspace.dockerignore"
-    printf '\n# Demo build: the canonical Dockerfiles consume the tracked contract build.\n!olb-contract/dist\n!olb-contract/dist/**\n'
-  } >"$ROOT/../.dockerignore"
+  cp "$ROOT/docker/workspace.dockerignore" "$ROOT/../.dockerignore"
   compose config -q
   # Build the two application images once; one-shot seed services reuse the API
   # image by tag instead of building it again.

@@ -12,6 +12,9 @@
 # Dependencies and build output
 **/node_modules
 **/dist
+# The API and web images consume @olb/contract's committed build output.
+!olb-contract/dist
+!olb-contract/dist/**
 **/.next
 **/out
 **/coverage
