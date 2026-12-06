@@ -1,0 +1,104 @@
+name: acceptance
+
+on:
+  workflow_dispatch:
+    inputs:
+      contract_ref:
+        description: olb-contract ref
+        required: false
+        default: main
+      api_ref:
+        description: olb-api ref
+        required: false
+        default: main
+      web_ref:
+        description: olb-web ref
+        required: false
+        default: main
+  schedule:
+    # Nightly against main. The acceptance suite starts its own ephemeral
+    # Postgres and both application servers on loopback.
+    - cron: "17 3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: acceptance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: olb-whitepaper
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: beny0102/olb-contract
+          ref: ${{ github.event.inputs.contract_ref || 'main' }}
+          path: olb-contract
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: beny0102/olb-api
+          ref: ${{ github.event.inputs.api_ref || 'main' }}
+          path: olb-api
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: beny0102/olb-web
+          ref: ${{ github.event.inputs.web_ref || 'main' }}
+          path: olb-web
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            olb-whitepaper/acceptance/package-lock.json
+            olb-contract/package-lock.json
+            olb-api/package-lock.json
+            olb-web/package-lock.json
+
+      # `file:` dependencies are symlinked; the contract's own runtime
+      # dependencies must be installed before the API and web build.
+      - name: Install contract dependencies
+        working-directory: olb-contract
+        run: npm ci
+
+      - name: Install API dependencies
+        working-directory: olb-api
+        run: npm ci
+
+      - name: Install web dependencies
+        working-directory: olb-web
+        run: npm ci
+
+      - name: Install acceptance dependencies
+        working-directory: olb-whitepaper/acceptance
+        run: npm ci
+
+      - name: Install Chromium
+        working-directory: olb-whitepaper/acceptance
+        run: npx playwright install --with-deps chromium
+
+      # The suite owns Postgres, the API and the web server, waits for
+      # /health/ready and tears everything down on success or failure.
+      - name: Run acceptance suite
+        working-directory: olb-whitepaper/acceptance
+        run: npm test
+        env:
+          CI: "true"
+
+      - name: Upload acceptance results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: acceptance-results
+          path: olb-whitepaper/acceptance/results/
+          if-no-files-found: warn
+          retention-days: 14
