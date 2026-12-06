@@ -2,7 +2,16 @@
 
 **Open-source scorekeeping, league management and game-day visualization for leagues that don't have a Hawk-Eye budget.**
 
-> **Status: D4 + tier 1 + score merge.** The D4 deploy slice runs the API, viewer and scorer with seeded league data, and tier 1 adds admin setup, catalog and roster management, the scorer's game lifecycle and `deploy/up.sh`. The score merge moves the offline scorer into the web app at `/score` and retires the separate process; `up.sh` runs the API and web as plain processes, with optional HTTPS behind Tailscale Serve. There is still no release and no pilot league. The verification tables and limits are in the [D4 case study](docs/case-study.md) and the [score-merge case study](docs/case-study-score-merge.md) — see the [roadmap](#roadmap) for what remains.
+> **Status: Phase 1 complete for synthetic pilots; hardening phases 0–7 implemented; no real league.**
+> The API, web app and offline scorer at `/score` run together from the demo stack, and the
+> Phase 1 acceptance suite passes 12/12 against the real products. There is no production
+> deployment, no real league and no final release: `v0.1.0-rc.3` is the latest pushed
+> candidate. The canonical deployment lives in
+> [`olb-api/deploy`](https://github.com/beny0102/olb-api/tree/main/deploy); `./demo.sh up`
+> runs the seeded demo here. Evidence: [acceptance suite](acceptance/README.md),
+> [basic pilot](docs/pilot-run-2026-11-23.md),
+> [two-replica pilot](docs/pilot-scaled-2026-11-23.md),
+> [release procedure](docs/release-phase-1.md).
 
 ---
 
@@ -63,28 +72,31 @@ The contract in the middle is the project. Layers can be replaced — a differen
 
 ## Repositories
 
-The project is a set of independent repositories joined by a published contract, not a monorepo ([ADR 0002](docs/adr/0002-repository-topology.md)). Each one can be built, versioned and deployed on its own.
+The project is a set of independent repositories joined by a versioned contract, not a monorepo ([ADR 0002](docs/adr/0002-repository-topology.md)). Each one can be built, versioned and deployed on its own.
 
-| Repository | Responsibility | Stack |
-| --- | --- | --- |
-| [`olb`](https://github.com/beny0102/olb) | Whitepaper, ADRs, demo compose, acceptance suite | Docs, Docker |
-| [`olb-contract`](https://github.com/beny0102/olb-contract) | Canonical schema, codegen, conformance fixtures | JSON Schema → TS + Python |
-| [`olb-api`](https://github.com/beny0102/olb-api) | League ERP, game state machine, SSE gateway | NestJS, Postgres; optional Redis for multi-replica (ADR 0011) |
-| [`olb-web`](https://github.com/beny0102/olb-web) | Public viewer, league pages, admin console and scorer at `/score` | Next.js, React Three Fiber |
-| `olb-scorer` | Retired: legacy draft export only; scoring lives in `olb-web` `/score` | Next.js, IndexedDB |
-| `olb-vision` | Calibration CLI and pitch tracking | Python, OpenCV, YOLO |
-| `olb-sim` | Synthetic games with ground truth | Godot 4 headless |
+| Repository | Responsibility | Stack | State |
+| --- | --- | --- | --- |
+| [`olb`](https://github.com/beny0102/olb) | Whitepaper, ADRs, demo compose, acceptance suite | Docs, Docker | Published; this repository |
+| [`olb-contract`](https://github.com/beny0102/olb-contract) | Canonical schema, codegen, conformance fixtures | JSON Schema → TS + Python | Published; tag `v0.4.0`, not on npm or PyPI |
+| [`olb-api`](https://github.com/beny0102/olb-api) | League ERP, game state machine, SSE gateway | NestJS, Postgres; optional Redis for multi-replica (ADR 0011) | Published; pre-alpha; canonical deploy |
+| [`olb-web`](https://github.com/beny0102/olb-web) | Public viewer, league pages, admin console and scorer at `/score` | Next.js, React Three Fiber | Published; pre-alpha |
+| `olb-scorer` | Retired: legacy draft export only; scoring lives in `olb-web` `/score` | Next.js, IndexedDB | Local archive, tag `v0.1.0-legacy`; never published |
+| `olb-vision` | Calibration CLI and pitch tracking | Python, OpenCV, YOLO | Phase 0 scaffold; not published |
+| `olb-sim` | Synthetic games with ground truth | Godot 4 headless | Phase 0 scaffold; not published |
 
-`olb`, `olb-contract` (0.2.0), `olb-api` (pre-alpha), `olb-web` (pre-alpha) and
-`olb-scorer` (retired, tag `v0.1.0-legacy`) exist today. `olb-sim` and
-`olb-vision` are Phase 0 scaffolds; links go live as each repository is
-published.
+**Contract distribution.** `@olb/contract` is consumed from the git repository,
+not from a package registry: clone it beside the consumer at tag `v0.4.0`, build
+it, and depend on it as `file:../olb-contract`. CI checks out the same tag and
+builds it before running the API and web suites. The Python models are generated
+and tested but have no consumer yet: `olb-sim` and `olb-vision` remain
+README-only scaffolds. Publishing to npm or PyPI is future work, not a current
+install path.
 
 ## What works without cameras
 
-| Capability | `basic` | `demo` | `vision` |
+| Capability | `basic` (canonical) | `demo` | `vision` (reserved) |
 | --- | :---: | :---: | :---: |
-| Seasons, teams, rosters, eligibility | ✅ | ✅ | ✅ |
+| Seasons, teams, rosters | ✅ | ✅ | ✅ |
 | Live play-by-play from a phone | ✅ | ✅ | ✅ |
 | Line score, standings, season stats | ✅ | ✅ | ✅ |
 | Per-player box score | ✅ (league games) | ✅ (seeded league) | ✅ (league games) |
@@ -93,9 +105,11 @@ published.
 | Pitch location, speed, break | — | seeded | measured |
 | Multi-camera 3D trajectory | — | — | planned |
 
-`demo` is the portfolio path: a seeded league with a reproducible nine-inning
-game and a synthetic pitch view, so anyone can evaluate the project with one
-command and no data entry. It does not animate full fielding plays yet.
+Eligibility windows, configurable tiebreaks and `statsVersion` pinning are
+backlog, not implemented; see [vision §7](docs/vision.md#7-core-layer). `demo`
+is the portfolio path: a seeded league with a reproducible nine-inning game and
+a synthetic pitch view, so anyone can evaluate the project with one command and
+no data entry. It does not animate full fielding plays yet.
 
 ## What this is not
 
@@ -113,13 +127,28 @@ Scope discipline is part of the design. These are *non-goals*, not backlog items
 
 The canonical deployment is [`olb-api/deploy`](https://github.com/beny0102/olb-api/tree/main/deploy):
 the basic and scaled packages own generated secrets, database roles, one-shot
-migrations and the TLS gateway. This repository no longer ships a `basic`
-profile.
+migrations and the TLS gateway. This repository ships only the seeded demo, not
+a `basic` profile.
 
-What remains here is the seeded demo. It builds the API and web images from the
-sibling repositories, creates throwaway secrets in mode-600 `docker/.env`, runs
-migrations once, seeds the league and the completed nine-inning game, and binds
-only loopback ports.
+### Deployment profiles
+
+This table is the single source for profile names. [ADR 0005](docs/adr/0005-deployment-profiles.md)
+defines the vocabulary, [ADR 0017](docs/adr/0017-demo-only-compose.md) makes the
+whitepaper compose demo-only, and [ADR 0018](docs/adr/0018-canonical-self-hosted-deployment.md)
+records the canonical implementation.
+
+| Profile | Where | Status | Shape |
+| --- | --- | --- | --- |
+| `basic` | `olb-api/deploy` | Supported | Postgres, one-shot migrate, API, web, optional Caddy gateway; no Redis |
+| `scaled` | `olb-api/deploy` | Supported | `basic` plus authenticated Redis, N API replicas and a Caddy gateway |
+| `demo` | this repository | Supported; disposable | Seeded league and completed game; loopback 3100 (web) and 3101 (API) |
+| `vision` | — | Reserved name, not implemented | GPU worker and camera ingest |
+| `sim` | — | Reserved name, not implemented | Godot headless simulator |
+| `monitoring` | — | Reserved name, not implemented | Prometheus, Grafana, OTel collector |
+
+The demo builds the API and web images from the sibling repositories, creates
+throwaway secrets in mode-600 `docker/.env`, runs migrations once, seeds the
+league and the completed nine-inning game, and binds only loopback ports.
 
 ```bash
 # from this repository, with olb-contract, olb-api and olb-web side by side
@@ -134,9 +163,10 @@ the passwords again. The stack also seeds a final 5–3 game, so the portal,
 viewer, box score and standings are populated on first boot. One-shot services
 make the seed create-only and idempotent.
 
-`vision` and `sim` remain reserved names, documented in
-[ADR 0005](docs/adr/0005-deployment-profiles.md); this compose file does not
-define them. The build context is the parent directory (the API consumes
+`vision`, `sim` and `monitoring` remain reserved names, documented in
+[ADR 0005](docs/adr/0005-deployment-profiles.md) and
+[ADR 0017](docs/adr/0017-demo-only-compose.md); no compose file defines their
+services. The build context is the parent directory (the API consumes
 `olb-contract` as a `file:` dependency), so `demo.sh` copies
 `docker/workspace.dockerignore` to `../.dockerignore` before building; you can
 also do that copy yourself.
@@ -153,20 +183,29 @@ also do that copy yourself.
 
 Each phase must leave the previous one working. There is no "big rewrite" slot in this plan.
 
-**Current position:** phase 1 is implemented through tier 1, the score merge,
-the privacy baseline, the per-player box score for league games and a
-cookie-selected Spanish/English UI (ADR 0012). A seeded game can be scored
-offline in `/score`, synced to the API and followed in the viewer, but no pilot
-league has exercised it in production. Realtime is SSE plus polling: one API
-replica by default, or Redis Pub/Sub fan-out and shared login counters behind a
-Caddy gateway for a multi-replica deployment (ADR 0010, ADR 0011). The viewer
-has a 3D pitch view, not a full 3D field with animated plays.
-The supervised pilot checklist is
-[docs/release-phase-1.md](docs/release-phase-1.md); the 2026-11-23 synthetic run
-and its P-01 to P-12 evidence are in
-[docs/pilot-run-2026-11-23.md](docs/pilot-run-2026-11-23.md), and the repeat on
-the two-replica package is in
-[docs/pilot-scaled-2026-11-23.md](docs/pilot-scaled-2026-11-23.md).
+**Current position (2026-12-05):** Phase 0 and Phase 1 are complete for
+synthetic pilots. The compatibility surface, league ERP, privacy baseline,
+per-player box score and cookie-selected Spanish/English UI (ADR 0012) are
+implemented. A seeded game can be scored offline in `/score`, synced to the API
+and followed in the viewer. The 2026-11-23 acceptance runs passed 12/12 on the
+basic package and again on the two-replica package; a later drill
+rolled code back to `v0.1.0-rc.3` against a migrated database. The 2026-12-04
+audit's hardening phases 0–7 are implemented on `hardening/fase-*` branches. No
+real league has used the system, no production deployment exists, and there is
+no final release tag: `v0.1.0-rc.3` is the latest pushed candidate, rc.4 is not
+tagged. Realtime is SSE plus polling (ADR 0010, ADR 0014): one API replica by
+default, or Redis Pub/Sub fan-out and shared login counters behind a Caddy
+gateway for the scaled package (ADR 0011, ADR 0018). The viewer has a 3D pitch
+view, not a full 3D field with animated plays.
+
+The release procedure is [docs/release-phase-1.md](docs/release-phase-1.md); the
+acceptance suite is [acceptance/README.md](acceptance/README.md). The
+2026-11-23 synthetic run and its P-01 to P-12 evidence are in
+[docs/pilot-run-2026-11-23.md](docs/pilot-run-2026-11-23.md), the repeat on the
+two-replica package is in
+[docs/pilot-scaled-2026-11-23.md](docs/pilot-scaled-2026-11-23.md), and the
+code-rollback drill is in
+[docs/rollback-drill-2026-11-23.md](docs/rollback-drill-2026-11-23.md).
 
 > **Deviation on record:** the compatibility surface (contract, API, viewer, portal) was built
 > before the league ERP. The order actually followed, and why, is [ADR 0003](docs/adr/0003-build-order.md).
@@ -186,38 +225,86 @@ Notes that belong in a README rather than a footnote:
 - 8 GB of VRAM handles **one** 1080p stream comfortably, not four. The hardware page in the docs states the actual limits instead of implying headroom.
 - Video is the dominant storage cost: roughly 40–60 GB per game for two 1080p60 streams. This drives the retention defaults in the privacy section.
 
+**Performance budgets are targets, not measurements.** The 150 ms
+interpolation buffer, 60/30 fps, 250 KB initial JS and 2 s first-paint figures in
+[vision §8–9](docs/vision.md#8-fan-experience-layer) have not been benchmarked
+on the actual viewer. The only measured performance evidence is the
+[SSE load and soak report](docs/sse-load-2026-11-23.md): p95 27.3 ms for 500
+streams on one replica and 44.6 ms for 500 streams across two replicas. No
+frame-rate, bundle-size or first-paint measurement exists yet.
+
 ## Privacy
 
 The target audience includes youth leagues, which means the default configuration must be safe for children's data.
 
-- Public viewer defaults to **jersey number and position**, not name or likeness.
-- Name publication is an explicit, revocable opt-in per player.
-- Video retention defaults to **7 days**, configurable, with a documented deletion path.
-- No facial recognition, no biometric templates, no identity inference.
-- Consent records are part of the data model, not a policy document.
+Implemented controls:
 
-The Phase 1 baseline implements hidden-by-default names, a per-player guardian
-consent record, admin grant/revoke and public fallback to jersey number or
-position. Leagues are responsible for obtaining participant and guardian
-approval before an admin records that consent; the platform stores the record,
-enforces the default and hides the name again on revocation. Video retention,
-self-service consent and the erasure workflow are still specified but not
-implemented.
+- Public viewer defaults to **jersey number and position**, not name or likeness.
+- Name publication is an explicit, revocable opt-in per player, backed by a
+  guardian consent record that an organisation admin creates and can revoke.
+- Free-text event fields are private by default and removed by the
+  schema-derived public projection; read-time redaction covers legacy rows
+  ([ADR 0013](docs/adr/0013-personal-data-in-the-event-log.md)).
+- Default exports are pseudonymised; an identified export is an explicit
+  organisation-admin action.
+- Sensitive admin actions write an audit log ([ADR 0016](docs/adr/0016-database-integrity-and-audit.md)).
+- A reviewed operator script physically purges redacted event payloads.
+- No facial recognition, no biometric templates, no identity inference.
+
+Missing, and gating a real league:
+
+- **Video is not implemented.** Seven-day retention, signed short-lived URLs,
+  access logs, the deletion path and a breach procedure are all unbuilt. A
+  league must not enable cameras until [BL-08](workspace/STATUS.md) and
+  [AUD-DOC-10](docs/audit-2026-12-04.md) are closed.
+- Self-service consent and erasure are not planned before a real league;
+  erasure runs through the admin `force` delete path.
+- A native-speaker copy review and a consent-backed pilot ([BL-09](workspace/STATUS.md))
+  have not happened.
+- Backups retain personal data until their retention window expires, so an
+  erasure request completes only after the affected backups rotate.
+- Names hidden by default do not make a small league anonymous: jersey number,
+  position, a stable player ID and the public schedule and venue can still
+  re-identify a player by correlation ([AUD-PRIV-08](docs/audit-2026-12-04.md)).
 
 See [docs/vision.md §10](docs/vision.md#10-privacy-and-minors).
 
 ## Contributing
 
-Design-only phase, so the most useful contribution right now is **review of the data contract**: attack the schema, not the code.
+The code runs and is tested, so contributions can be code, contract attacks,
+documentation or reproducible bug reports. The most valuable review remains the
+data contract: attack the schema.
 
 - License: [Apache-2.0](LICENSE), no open-core, no CLA.
-- Sign-off required ([DCO](https://developercertificate.org/)), not a contributor agreement.
+- Sign-off required (`git commit -s`, [DCO](https://developercertificate.org/)), not a contributor agreement.
 - Conventional Commits; ADRs for decisions that are hard to reverse.
 - Documentation and code in English; the product UI defaults to Spanish and
   offers an English catalog. Add every user-facing string to both catalogs in
   `olb-web/src/lib/i18n/messages/`; the i18n tests reject missing keys, empty
   values and mismatched interpolation placeholders. The approach and its SEO
   trade-off are recorded in [ADR 0012](docs/adr/0012-i18n-cookie-catalog.md).
+
+Run the suites before opening a pull request:
+
+```bash
+(cd olb-contract && npm ci && npm test)     # schema, codegen, fixtures
+(cd olb-api && npm ci && npm test)          # unit + integration; see its README for services
+(cd olb-web && npm ci && npm test)          # unit and component tests
+(cd acceptance && npm ci && npx playwright install chromium && npm test)  # P-01..P-12, ~2 min
+```
+
+The acceptance suite starts its own Postgres and both applications on loopback,
+so it needs Docker, `ss`, ports 3310/3311/55440 and sibling checkouts at the
+expected paths; details and prerequisites are in
+[acceptance/README.md](acceptance/README.md). The suite maps 1:1 to the P-01 to
+P-12 definitions in [docs/pilot-fictional.md](docs/pilot-fictional.md).
+
+**npm 12 lockfile note.** npm 12 defaults to `allow-remote=none`, which blocks
+the `@tailwindcss/oxide-wasm32-wasi` remote tarball during
+`npm install --package-lock-only` in `olb-web`. Regenerate the lockfile with
+`npm install --package-lock-only --allow-remote=all` (or use npm 11) and commit
+the result; do not hand-edit lock entries. Normal `npm ci` uses the committed
+lockfile and needs no flag.
 
 ## Acknowledgements
 
