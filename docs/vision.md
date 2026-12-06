@@ -593,7 +593,7 @@ Architecture Decision Records in `docs/adr/`, one per irreversible or expensive-
 | ADR | Subject | Status |
 | --- | --- | --- |
 | [0001](adr/0001-cloudflare-deployment.md) | Frontend deployment target (Cloudflare Workers via OpenNext) | Superseded by ADR 0018 |
-| [0002](adr/0002-repository-topology.md) | Repository topology: polyrepo with a published contract | Accepted |
+| [0002](adr/0002-repository-topology.md) | Repository topology: polyrepo with a published contract | Accepted; partially superseded by 0019 (distribution, CI, bootstrap) |
 | [0003](adr/0003-build-order.md) | Build order: vertical slice before the full league ERP | Accepted |
 | [0004](adr/0004-data-contract.md) | Canonical data contract and versioning | Accepted |
 | [0005](adr/0005-deployment-profiles.md) | Deployment profiles and support matrix | Accepted; implementation superseded in part by 0017 |
@@ -610,6 +610,7 @@ Architecture Decision Records in `docs/adr/`, one per irreversible or expensive-
 | [0016](adr/0016-database-integrity-and-audit.md) | Database integrity, append-only guards, migrations and audit log | Accepted |
 | [0017](adr/0017-demo-only-compose.md) | Canonical deploy in olb-api and a demo-only whitepaper compose | Accepted |
 | [0018](adr/0018-canonical-self-hosted-deployment.md) | Canonical self-hosted deployment: roles, migrations, TLS, backups and sessions | Accepted; supersedes 0001 |
+| [0019](adr/0019-contract-distribution-and-ci.md) | Contract distribution and CI: annotated tags, a sibling checkout and per-repository workflows | Accepted; supersedes 0002 in part |
 
 ### 15.2 Contract compatibility
 
