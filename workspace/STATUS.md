@@ -4,7 +4,8 @@
 **Phase:** 1 (scorekeeping) complete for synthetic pilots, including i18n, SSE
 load coverage and the two-replica run. No real league and no production deploy.
 Hardening phases 0–7 are implemented on `hardening/fase-*` branches; Phase 8
-documentation is on `hardening/fase-8`.
+documentation is on `hardening/fase-8`. Phase 9 release preparation is on
+`release/v0.1.0-rc.4` branches; no rc.4 tag has been created.
 
 ## Repositories
 
@@ -43,12 +44,37 @@ Phase 7 (deploy and ops) is implemented and verified on `hardening/fase-7` in
 (documentation) is implemented on `hardening/fase-8` in `olb-whitepaper`,
 pending approval and parallel with the ADR cleanup; README, vision, the release
 procedure, the scaled-plan paths, pilot errata, the design brief, the archives
-README and the documentation rows were updated. The audit verdict, findings
+README and the documentation rows were updated. Phase 9 (release preparation)
+is implemented on `release/v0.1.0-rc.4` branches in `olb-api`, `olb-web`,
+`olb-contract` and this repository: API/web changelogs, the coordinated rc.4
+release note and `v*` tag triggers on the main CI workflows. No rc.4 tag has
+been created; the release awaits owner approval. The audit verdict, findings
 register and phase plan are in
 [`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Phase 0 covered
 pilot dump protection, an ephemeral test stack, the full API and web suites and
 builds, CI Postgres/Redis and a contract pin, non-blocking lint, the 181-item
 register and the versioned workspace files.
+
+## Release preparation (2026-12-05, Phase 9)
+
+- `release/v0.1.0-rc.4` exists in `olb-api`, `olb-web`, `olb-contract` and
+  `olb-whitepaper`. The coordinated release targets API, web and whitepaper at
+  `v0.1.0-rc.4`; contract stays at `v0.4.0`.
+- API and web have a Keep a Changelog `CHANGELOG.md`: one rc.4 entry grouped by
+  change type with operator-visible breaks called out, plus reconstructed
+  rc.3/rc.2/rc.1 one-liners.
+- The coordinated release note is
+  [`../docs/release-notes/v0.1.0-rc.4.md`](../docs/release-notes/v0.1.0-rc.4.md),
+  linked from the release-notes index. It records the phase highlights, exact
+  operator actions, the rc.3 upgrade path, verification evidence, known limits
+  and manual steps.
+- The main CI workflows in `olb-api`, `olb-web` and `olb-contract` now include
+  `tags: ['v*']`; the DCO workflow still runs only on `main` and pull requests.
+  The YAML files were parsed and the triggers inspected. No product code changed,
+  so the test suites were not rerun for Phase 9.
+- `AUD-OPS-10` is Done (Phase 9). The tags and GitHub releases remain pending
+  owner approval and must be created only after CI is green on the tagged
+  commits.
 
 ## Verification (2026-12-05, Phase 7)
 
@@ -295,11 +321,14 @@ release notes.
 
 ## Next step
 
-Review and approve the Phase 8 `hardening/fase-8` documentation branch together
-with the parallel ADR worktree, then review the remaining hardening branches
-(Phase 1 `hardening/fase-1` through Phase 7 `hardening/fase-7`), merge and push,
-and confirm the GitHub Actions runs. Contract tags `v0.3.0` and `v0.4.0` already
-exist and are pushed; the only pending release tag is `v0.1.0-rc.4`. Then cut
-`v0.1.0-rc.4` with [`../docs/release-phase-1.md`](../docs/release-phase-1.md).
-Before a real league, close BL-09 (native-speaker copy review and a
+Review and approve the Phase 8 `hardening/fase-8` documentation branch, the
+parallel ADR worktree, the remaining hardening branches (Phase 1
+`hardening/fase-1` through Phase 7 `hardening/fase-7`) and the Phase 9
+`release/v0.1.0-rc.4` branches in all four repositories. Merge and push, confirm
+the GitHub Actions runs, then create and push the annotated API, web and
+whitepaper tags `v0.1.0-rc.4`, publish their GitHub releases and record the tag
+SHAs and CI run links here. Contract `v0.3.0` and `v0.4.0` already exist and are
+pushed; contract only needs the tag-triggered CI change. Use
+[`../docs/release-phase-1.md`](../docs/release-phase-1.md) as the release
+procedure. Before a real league, close BL-09 (native-speaker copy review and a
 consent-backed pilot); BL-08 remains deferred.

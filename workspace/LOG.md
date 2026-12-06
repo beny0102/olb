@@ -5,6 +5,14 @@ lives in each repository's git log.
 
 ## 2026-12-05
 
+- Prepared Phase 9 release `v0.1.0-rc.4` on `release/v0.1.0-rc.4` branches in
+  `olb-api`, `olb-web`, `olb-contract` and `olb-whitepaper`. API and web gained
+  Keep a Changelog entries; the coordinated release note covers phase
+  highlights, operator breaking changes, the rc.3 upgrade path, verification
+  evidence, known limits and manual steps. The main CI workflows now run on
+  `v*` tags; DCO remains branch/PR-only. `AUD-OPS-10` is Done (Phase 9). No tag
+  was created; tags and GitHub releases await owner approval.
+
 - Phase 8 follow-up corrections: README pilot and acceptance wording, the
   shared pitch-viewer capability, the unimplemented 2D fallback, the acceptance
   CI section, ADR 0014's vision anchor, contract `v0.3.0` and `v0.4.0` release
