@@ -56,9 +56,11 @@ Do not tag until every item is true on the exact commit to release:
 ## Release notes
 
 Release notes live in [`release-notes/`](release-notes/README.md) as
-`v0.1.0-rc.N.md` for `olb-api` and `olb-web`, and `v0.4.0.md` for
-`olb-contract`. The same text is copied into the GitHub release body. The
-annotated tag message is a one-line summary, not the release note.
+`v0.1.0-rc.N.md` for the coordinated `olb-api`/`olb-web` candidate and as
+`<repository>-<tag>.md` for standalone component tags, such as
+`contract-v0.4.0.md`. The contract's `CHANGELOG` remains the detailed history.
+The same text is copied into the GitHub release body. The annotated tag message
+is a one-line summary, not the release note.
 
 Each note states the tagged commits, contract version and migration range, the
 verification evidence (CI run, acceptance 12/12, audit register), compatibility
