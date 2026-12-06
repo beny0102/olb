@@ -67,7 +67,7 @@ The project is a set of independent repositories joined by a published contract,
 
 | Repository | Responsibility | Stack |
 | --- | --- | --- |
-| [`olb`](https://github.com/beny0102/olb) | Whitepaper, ADRs, compose profiles, acceptance suite | Docs, Docker |
+| [`olb`](https://github.com/beny0102/olb) | Whitepaper, ADRs, demo compose, acceptance suite | Docs, Docker |
 | [`olb-contract`](https://github.com/beny0102/olb-contract) | Canonical schema, codegen, conformance fixtures | JSON Schema → TS + Python |
 | [`olb-api`](https://github.com/beny0102/olb-api) | League ERP, game state machine, SSE gateway | NestJS, Postgres; optional Redis for multi-replica (ADR 0011) |
 | [`olb-web`](https://github.com/beny0102/olb-web) | Public viewer, league pages, admin console and scorer at `/score` | Next.js, React Three Fiber |
@@ -87,7 +87,7 @@ published.
 | Seasons, teams, rosters, eligibility | ✅ | ✅ | ✅ |
 | Live play-by-play from a phone | ✅ | ✅ | ✅ |
 | Line score, standings, season stats | ✅ | ✅ | ✅ |
-| Per-player box score | ✅ (league games) | — (demo has no league roster) | ✅ (league games) |
+| Per-player box score | ✅ (league games) | ✅ (seeded league) | ✅ (league games) |
 | 3D pitch view (synthetic trajectory) | — | ✅ | measured |
 | 3D field with animated plays | — | planned | planned |
 | Pitch location, speed, break | — | seeded | measured |
@@ -109,29 +109,37 @@ Scope discipline is part of the design. These are *non-goals*, not backlog items
 - **No video editing suite.** Clips and highlights are out of scope until the core is stable.
 - **No "AI-powered" catch-all features.** Every model must name the decision it makes and the error it can produce.
 
-## Deployment profiles
+## Deployment and demo
 
-One compose file, four profiles. The point of the DIY story is that a league starts on profile `basic` and never has to migrate away from it.
+The canonical deployment is [`olb-api/deploy`](https://github.com/beny0102/olb-api/tree/main/deploy):
+the basic and scaled packages own generated secrets, database roles, one-shot
+migrations and the TLS gateway. This repository no longer ships a `basic`
+profile.
+
+What remains here is the seeded demo. It builds the API and web images from the
+sibling repositories, creates throwaway secrets in mode-600 `docker/.env`, runs
+migrations once, seeds the league and the completed nine-inning game, and binds
+only loopback ports.
 
 ```bash
-# from this repository, with the four repositories side by side in ~/work/olb
-cp docker/workspace.dockerignore ../.dockerignore
-docker compose --profile basic up -d    # API, Postgres, web.
-docker compose --profile demo  up -d    # basic + a seeded nine-inning game.
+# from this repository, with olb-contract, olb-api and olb-web side by side
+./demo.sh up       # http://127.0.0.1:3100, API on 127.0.0.1:3101
+./demo.sh down     # also removes the volume and images
 ```
 
-```
-docker compose --profile vision up -d   # reserved: GPU worker + camera ingest
-docker compose --profile sim   up -d    # reserved: Godot headless simulator
-```
+The first `up` prints the four seeded account passwords once at the end and
+stores them only in the gitignored `docker/.env`; they are demo credentials,
+never production ones. Later runs reuse the same environment without printing
+the passwords again. The stack also seeds a final 5–3 game, so the portal,
+viewer, box score and standings are populated on first boot. One-shot services
+make the seed create-only and idempotent.
 
-`basic` boots from `docker-compose.yml`. `demo` adds a one-shot `seed` service that waits for the
-API to be healthy and appends a reproducible nine-inning game, so the box score and standings are
-already populated on first boot; a second run detects the seeded game and appends nothing.
-`vision` and `sim` remain reserved names documented in
-[ADR 0005](docs/adr/0005-deployment-profiles.md), not commands that work yet.
-The build context is the parent directory (the API consumes `olb-contract` as a `file:`
-dependency), which is why the workspace ignore file is copied one level up.
+`vision` and `sim` remain reserved names, documented in
+[ADR 0005](docs/adr/0005-deployment-profiles.md); this compose file does not
+define them. The build context is the parent directory (the API consumes
+`olb-contract` as a `file:` dependency), so `demo.sh` copies
+`docker/workspace.dockerignore` to `../.dockerignore` before building; you can
+also do that copy yourself.
 
 ## Roadmap
 

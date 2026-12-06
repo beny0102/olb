@@ -596,7 +596,7 @@ Architecture Decision Records in `docs/adr/`, one per irreversible or expensive-
 | [0002](adr/0002-repository-topology.md) | Repository topology: polyrepo with a published contract | Accepted |
 | [0003](adr/0003-build-order.md) | Build order: vertical slice before the full league ERP | Accepted |
 | [0004](adr/0004-data-contract.md) | Canonical data contract and versioning | Accepted |
-| [0005](adr/0005-deployment-profiles.md) | Deployment profiles and support matrix | Accepted |
+| [0005](adr/0005-deployment-profiles.md) | Deployment profiles and support matrix | Accepted; implementation superseded in part by 0017 |
 | [0006](adr/0006-licensing.md) | Licensing and contribution model (Apache-2.0 + DCO) | Accepted |
 | [0007](adr/0007-client-event-ids-and-revisions.md) | Client event IDs and revisions | Accepted |
 | [0008](adr/0008-event-0-2-additive-scoring.md) | Event contract 0.2 additive scoring | Accepted |
@@ -608,6 +608,7 @@ Architecture Decision Records in `docs/adr/`, one per irreversible or expensive-
 | [0014](adr/0014-contract-0-3.md) | Contract 0.3: open event types, SSE realtime frames and amendment targets | Accepted |
 | [0015](adr/0015-shared-baseball-domain.md) | Shared baseball domain in the contract package | Accepted |
 | [0016](adr/0016-database-integrity-and-audit.md) | Database integrity, append-only guards, migrations and audit log | Accepted |
+| [0017](adr/0017-demo-only-compose.md) | Canonical deploy in olb-api and a demo-only whitepaper compose | Accepted |
 
 ### 15.2 Contract compatibility
 

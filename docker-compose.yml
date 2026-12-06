@@ -1,18 +1,42 @@
-name: olb
+# Demo-only stack for this repository.
+#
+# Canonical deployment (basic and scaled) lives in ../olb-api/deploy. This
+# compose file is the portfolio demo: throwaway secrets, a seeded league and a
+# completed nine-inning game, all on loopback.
+#
+#   ./demo.sh up
+#   ./demo.sh down
+#
+# `demo.sh` creates docker/.env with mode 600 and random secrets, copies the
+# workspace ignore file one level up, builds both images and waits for the web.
+# It prints the seeded account passwords once, when the environment is created.
+#
+# Ports are one coherent set, never 3000/3001:
+#   web  http://127.0.0.1:3100
+#   API  http://127.0.0.1:3101
+# Postgres publishes nothing.
 
-# `basic` boots the stack. `demo` adds a one-shot seed service that appends a
-# reproducible nine-inning game. `vision`, `sim` and `monitoring` are reserved
-# names — see docs/adr/0005-deployment-profiles.md.
+x-api-image: &api-image
+  image: ${DEMO_API_IMAGE:-olb-demo-api:local}
+  build:
+    context: ..
+    dockerfile: olb-api/Dockerfile
+
+x-seed-environment: &seed-environment
+  SEED_ADMIN_PASSWORD: ${DEMO_SEED_ADMIN_PASSWORD:?run ./demo.sh up}
+  SEED_NORTE_PASSWORD: ${DEMO_SEED_NORTE_PASSWORD:?run ./demo.sh up}
+  SEED_TIBURONES_PASSWORD: ${DEMO_SEED_TIBURONES_PASSWORD:?run ./demo.sh up}
+  SEED_VERIFIER_PASSWORD: ${DEMO_SEED_VERIFIER_PASSWORD:?run ./demo.sh up}
+
 services:
-  db:
+  postgres:
     image: postgres:16-alpine
-    profiles: ["basic", "demo"]
     environment:
       POSTGRES_USER: olb
-      POSTGRES_PASSWORD: olb
+      POSTGRES_PASSWORD: ${DEMO_DB_PASSWORD:?run ./demo.sh up}
       POSTGRES_DB: olb
     volumes:
-      - olb-pgdata:/var/lib/postgresql/data
+      - olb-demo-pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U olb -d olb"]
       interval: 5s
@@ -20,54 +44,95 @@ services:
       retries: 12
     restart: unless-stopped
 
-  api:
-    build:
-      context: ..
-      dockerfile: olb-api/Dockerfile
-    profiles: ["basic", "demo"]
+  # One-shot schema setup. The API starts with MIGRATE_ON_START=false.
+  migrate:
+    <<: *api-image
+    command: ["node", "dist/scripts/migrate.js"]
     environment:
-      DATABASE_URL: postgres://olb:olb@db:5432/olb
-      PORT: "3001"
-      CORS_ORIGIN: http://localhost:3000
+      DATABASE_URL: postgres://olb:${DEMO_DB_PASSWORD:?run ./demo.sh up}@postgres:5432/olb
     depends_on:
-      db:
+      postgres:
         condition: service_healthy
+    restart: "no"
+
+  # Catalog, rosters and the four seeded accounts. Create-only and idempotent.
+  seed-league:
+    <<: *api-image
+    command: ["node", "dist/scripts/seed-league.js"]
+    environment:
+      DATABASE_URL: postgres://olb:${DEMO_DB_PASSWORD:?run ./demo.sh up}@postgres:5432/olb
+      <<: *seed-environment
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
+
+  api:
+    <<: *api-image
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://olb:${DEMO_DB_PASSWORD:?run ./demo.sh up}@postgres:5432/olb
+      PORT: "3001"
+      MIGRATE_ON_START: "false"
+      CORS_ORIGIN: http://127.0.0.1:${DEMO_WEB_PORT:-3100},http://localhost:${DEMO_WEB_PORT:-3100}
+      SETUP_TOKEN: ${DEMO_SETUP_TOKEN:?run ./demo.sh up}
+      TRUST_PROXY: "0"
+      SSE_MAX_CONNECTIONS: "200"
+      SSE_MAX_PER_IP: "20"
+      SSE_HEARTBEAT_MS: "15000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      seed-league:
+        condition: service_completed_successfully
     ports:
-      - "3001:3001"
+      - "127.0.0.1:${DEMO_API_PORT:-3101}:3001"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3001/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      retries: 5
     restart: unless-stopped
 
+  # Completed 5–3 game through the real API. Re-running is a no-op.
+  seed-full:
+    <<: *api-image
+    command: ["node", "dist/scripts/seed-full-game.js"]
+    environment:
+      API_URL: http://api:3001
+      SEED_ADMIN_PASSWORD: ${DEMO_SEED_ADMIN_PASSWORD:?run ./demo.sh up}
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: "no"
+
   web:
+    image: ${DEMO_WEB_IMAGE:-olb-demo-web:local}
     build:
       context: ..
       dockerfile: olb-web/Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: http://localhost:3001
-    profiles: ["basic", "demo"]
+        NEXT_PUBLIC_API_URL: http://127.0.0.1:${DEMO_API_PORT:-3101}
     environment:
       # Server components reach the API over the compose network.
       API_URL: http://api:3001
     depends_on:
       api:
         condition: service_healthy
+      seed-full:
+        condition: service_completed_successfully
     ports:
-      - "3000:3000"
+      - "127.0.0.1:${DEMO_WEB_PORT:-3100}:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      retries: 5
     restart: unless-stopped
 
-  seed:
-    build:
-      context: ..
-      dockerfile: olb-api/Dockerfile
-    profiles: ["demo"]
-    # The API image keeps its build output under dist/; run from there so the
-    # command is the same path the package script uses.
-    working_dir: /app/olb-api/dist
-    command: ["node", "scripts/seed-demo.js"]
-    environment:
-      API_URL: http://api:3001
-    depends_on:
-      api:
-        condition: service_healthy
-    restart: "no"
-
 volumes:
-  olb-pgdata:
+  olb-demo-pgdata:
