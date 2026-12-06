@@ -10,9 +10,14 @@ workspace documentation, not a git repository.
 | `olb-api/` | League API and event log (NestJS, Postgres) |
 | `olb-web/` | Public viewer, league pages, admin console and offline scorer at `/score` (Next.js) |
 | `olb-scorer/` | Retired scorekeeper; frozen at tag `v0.1.0-legacy` for legacy draft export only |
-| `olb-contract/` | Canonical event schema and codegen |
-| `olb-whitepaper/` | Whitepaper, ADRs, compose profiles |
+| `olb-contract/` | Canonical event schema and codegen (released as annotated tags) |
+| `olb-whitepaper/` | Whitepaper, ADRs, demo compose and cross-repository acceptance suite |
 | `olb-sim/`, `olb-vision/` | Scaffolded Phase 0 repositories |
+
+Development ports: web 3000, API 3001. The demo compose uses 3100/3101 so it
+does not collide with a local dev server. The retired standalone scorer used
+3002; no current profile starts it. The contract is consumed from a sibling
+`olb-contract` checkout pinned by tag in CI (ADR 0019).
 
 Read each repository's `AGENTS.md` before changing it:
 `olb-api/AGENTS.md`, `olb-web/AGENTS.md`, `olb-scorer/AGENTS.md`,
