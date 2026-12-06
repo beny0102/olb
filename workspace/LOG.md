@@ -6,7 +6,7 @@ lives in each repository's git log.
 ## 2026-12-05
 
 - Completed Phase 8 documentation truth on `hardening/fase-8` in
-  `olb-whitepaper` (ten content commits, `6d26bab`–`067d7e4`): README status, profiles, contract distribution,
+  `olb-whitepaper`: README status, profiles, contract distribution,
   privacy and contributing; vision status, privacy gaps and backlog statuses;
   the rc.4 release procedure and release-notes location; `src/games` paths in
   the scaled plan; dated pilot and case-study errata; the design brief header
