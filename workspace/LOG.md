@@ -5,6 +5,12 @@ lives in each repository's git log.
 
 ## 2026-12-05
 
+- Phase 8 follow-up corrections: README pilot and acceptance wording, the
+  shared pitch-viewer capability, the unimplemented 2D fallback, the acceptance
+  CI section, ADR 0014's vision anchor, contract `v0.3.0` and `v0.4.0` release
+  notes, workspace tag status, the SSE `state` frame and the AGENTS profile
+  list. In `olb-scorer`, `hardening/fase-8` replaces the stale plans with an
+  archived notice.
 - Completed Phase 8 documentation truth on `hardening/fase-8` in
   `olb-whitepaper`: README status, profiles, contract distribution,
   privacy and contributing; vision status, privacy gaps and backlog statuses;

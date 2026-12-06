@@ -155,8 +155,8 @@ register and the versioned workspace files.
   Python 41 passed, generated output clean. Open event types, SSE realtime
   schema, `amendment.targetId` with the `targetSeq` normalisation rule,
   normative batter/outs/count/lifecycle semantics, `x-olb-private` and
-  `PRIVATE_FIELDS`, CHANGELOG and stricter CI. Tag `v0.3.0` to be created on
-  merge.
+  `PRIVATE_FIELDS`, CHANGELOG and stricter CI. Tag `v0.3.0` was created and
+  pushed on 2026-12-05.
 - API (`hardening/fase-2`; 5 commits): unknown types accepted, stored and
   ignored by the fold; amendment/revision cross-event validation with
   `targetSeq` normalisation; SSE frames validated against the contract; private
@@ -272,7 +272,7 @@ release notes.
 | ID | Priority | Item | State |
 | --- | --- | --- | --- |
 | BL-01 | Done | Multi-replica API support: shared SSE fan-out, shared login throttle, gateway and migration safety. | rc.3; ADR 0011 and `docs/plan-multi-replica.md` |
-| BL-02 | Done | Run the fictional pilot: nine innings offline from a phone, live second screen, amendment/verification and bundle export/import. | Basic P-01 to P-11; scaled P-01 to P-12 with reservations |
+| BL-02 | Done | Run the fictional pilot: nine innings offline from a phone, live second screen, amendment/verification and bundle export/import. | Basic: offline on the redroid emulator via CDP; scaled: 12/54 outs offline, with reservations |
 | BL-03 | Done | Decide the fate of `olb-scorer`. | Archived locally, repo retained, not published |
 | BL-04 | Done | Add a per-player game box score: batting and pitching lines derived from the event log, privacy-safe labels, hidden names by default. | `169af74`, `cb8b4ab`; API and viewer verified |
 | BL-05 | Done | Add SSE connection budget, heartbeats, stream timeouts and load/soak coverage for the scaled package. | `a9bdd4d`; 500-stream and 20-second soak reports |
@@ -298,8 +298,8 @@ release notes.
 Review and approve the Phase 8 `hardening/fase-8` documentation branch together
 with the parallel ADR worktree, then review the remaining hardening branches
 (Phase 1 `hardening/fase-1` through Phase 7 `hardening/fase-7`), merge and push,
-confirm the GitHub Actions runs and create the contract tags `v0.3.0` and
-`v0.4.0` on merge. Then cut `v0.1.0-rc.4` with
-[`../docs/release-phase-1.md`](../docs/release-phase-1.md).
+and confirm the GitHub Actions runs. Contract tags `v0.3.0` and `v0.4.0` already
+exist and are pushed; the only pending release tag is `v0.1.0-rc.4`. Then cut
+`v0.1.0-rc.4` with [`../docs/release-phase-1.md`](../docs/release-phase-1.md).
 Before a real league, close BL-09 (native-speaker copy review and a
 consent-backed pilot); BL-08 remains deferred.
