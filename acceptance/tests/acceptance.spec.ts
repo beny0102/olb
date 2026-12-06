@@ -25,8 +25,6 @@ import {
   scoreOut,
   scoreHalfInning,
   seedToken,
-  settleQueue,
-  reconcileGhostFailures,
   sha256File,
   shot,
   waitForSynced,
@@ -239,27 +237,6 @@ test("[P-05] Complete lineups and game started", async () => {
   await expect(scorerPage).toHaveURL(new RegExp(`/score/${GAME_ID}/score$`), {
     timeout: 30_000,
   });
-  // The lock is acquired by the setup route and released only after the App
-  // Router teardown; the score route can observe it as read-only. Reloading
-  // re-enters the route with the lock free. Tracked as a product gap.
-  await scorerPage.waitForTimeout(2500);
-  const readOnly = await scorerPage
-    .getByText("Solo lectura")
-    .first()
-    .isVisible()
-    .catch(() => false);
-  evidence("P-05-lock-before-reload", {
-    readOnly,
-    locks: await scorerPage.evaluate(() => navigator.locks.query()),
-    pages: scorerPage.context().pages().map((page) => page.url()),
-  });
-  if (readOnly) {
-    // Setup and score are different routes but the same document: the score
-    // route can request the Web Lock before setup releases it and then stays
-    // read-only forever. A reload reacquires the lock. Product gap.
-    await scorerPage.reload();
-    await scorerPage.waitForTimeout(1500);
-  }
   await expect(scorerPage.getByRole("button", { name: "En juego", exact: true })).toBeVisible({
     timeout: 30_000,
   });
@@ -400,25 +377,16 @@ test("[P-08] Spectator follows game on second screen", async ({ browser }) => {
 
   await shot(viewerPage, "P-08-second-screen-live", { fullPage: true });
   await scoreHalfInning(scorerPage);
-  try {
-    await expect
-      .poll(
-        async () => {
-          const current = await apiState(tokens.tiburones, GAME_ID);
-          return `${current.inning}:${current.half}`;
-        },
-        { timeout: 30_000 },
-      )
-      .toBe("2:top");
-    await settleQueue(scorerPage, GAME_ID, tokens.tiburones, "P-08-ghost-failures.json");
-  } catch (error) {
-    evidence("P-08-sync-failure", {
-      local: await readLocalGame(scorerPage, GAME_ID),
-      api: await apiEvents(tokens.tiburones, GAME_ID),
-      body: await scorerPage.locator("body").innerText(),
-    });
-    throw error;
-  }
+  await expect
+    .poll(
+      async () => {
+        const current = await apiState(tokens.tiburones, GAME_ID);
+        return `${current.inning}:${current.half}`;
+      },
+      { timeout: 30_000 },
+    )
+    .toBe("2:top");
+  await waitForSynced(scorerPage, GAME_ID, tokens.tiburones);
   evidence("P-08", { before, after, state, reloaded: false });
 });
 
@@ -443,7 +411,7 @@ test("[P-09] Amendment and substitution reflected in fold", async ({ browser }) 
         timeout: 30_000,
       })
       .toBe(1);
-    await settleQueue(scorerPage, GAME_ID, tokens.tiburones, "P-09-ghost-failures.json");
+    await waitForSynced(scorerPage, GAME_ID, tokens.tiburones);
 
     const afterAccept = await apiState(tokens.tiburones, GAME_ID);
     expect((afterAccept.count as { balls: number }).balls).toBe(1);
@@ -453,7 +421,7 @@ test("[P-09] Amendment and substitution reflected in fold", async ({ browser }) 
     await expect
       .poll(async () => (await apiEvents(tokens.tiburones, GAME_ID)).length, { timeout: 30_000 })
       .toBeGreaterThan(beforeUndo.length);
-    await settleQueue(scorerPage, GAME_ID, tokens.tiburones, "P-09-ghost-failures.json");
+    await waitForSynced(scorerPage, GAME_ID, tokens.tiburones);
     const afterUndo = await apiState(tokens.tiburones, GAME_ID);
     const eventsAfterUndo = await apiEvents(tokens.tiburones, GAME_ID);
     expect(eventsAfterUndo.length).toBe(beforeUndo.length + 1);
@@ -469,7 +437,7 @@ test("[P-09] Amendment and substitution reflected in fold", async ({ browser }) 
     await expect
       .poll(async () => (await apiEvents(tokens.tiburones, GAME_ID)).length, { timeout: 30_000 })
       .toBeGreaterThan(beforeSub.length);
-    await settleQueue(scorerPage, GAME_ID, tokens.tiburones, "P-09-ghost-failures.json");
+    await waitForSynced(scorerPage, GAME_ID, tokens.tiburones);
 
     const eventsAfterSub = await apiEvents(tokens.tiburones, GAME_ID);
     const substitution = eventsAfterSub.find((event) =>
@@ -511,7 +479,7 @@ test("[P-10] Close with log-derived score", async () => {
     if (outs % 6 === 0) {
       await scorerPage.waitForTimeout(500);
       if (await regulation.isVisible().catch(() => false)) break;
-      await settleQueue(scorerPage, GAME_ID, tokens.tiburones, "P-10-ghost-failures.json");
+      await waitForSynced(scorerPage, GAME_ID, tokens.tiburones);
     }
     if (outs % 15 === 0) await shot(scorerPage, `P-10-progress-${outs}`);
   }
@@ -525,10 +493,7 @@ test("[P-10] Close with log-derived score", async () => {
     body: await scorerPage.locator("body").innerText(),
   });
   await shot(scorerPage, "P-10-regulation-complete");
-  await scorerPage.waitForTimeout(1_000);
-  if ((await readLocalGame(scorerPage, GAME_ID)).failed > 0) {
-    await reconcileGhostFailures(scorerPage, GAME_ID, tokens.tiburones, false);
-  }
+  await waitForSynced(scorerPage, GAME_ID, tokens.tiburones);
   await expect(regulation).toBeVisible({ timeout: 20_000 });
   evidence("P-10-before-finish", {
     url: scorerPage.url(),
@@ -543,22 +508,9 @@ test("[P-10] Close with log-derived score", async () => {
   await expect(scorerPage.getByText(/Tiburones 0 — 1 Faros/)).toBeVisible();
   await scorerPage.getByRole("button", { name: "Sí, finalizar", exact: true }).click();
   await waitForFinal(scorerPage);
-  try {
-    await expect
-      .poll(async () => (await apiState(tokens.tiburones, GAME_ID)).status, { timeout: 15_000 })
-      .toBe("final");
-  } catch {
-    await reconcileGhostFailures(scorerPage, GAME_ID, tokens.tiburones, false);
-    const retry = await api("/games/" + GAME_ID + "/finish", {
-      method: "POST",
-      token: tokens.tiburones,
-      body: { reason: "completed" },
-    });
-    expect([200, 201], retry.text).toContain(retry.status);
-    await expect
-      .poll(async () => (await apiState(tokens.tiburones, GAME_ID)).status, { timeout: 30_000 })
-      .toBe("final");
-  }
+  await expect
+    .poll(async () => (await apiState(tokens.tiburones, GAME_ID)).status, { timeout: 15_000 })
+    .toBe("final");
 
   const state = await apiState(tokens.tiburones, GAME_ID);
   expect(state.status).toBe("final");
@@ -616,6 +568,15 @@ test("[P-11] Bundle exported and imported without API", async ({ browser }) => {
 
     await expect(cleanPage.locator(`a[href="/score/${GAME_ID}"]`)).toBeVisible();
     let apiRequests = 0;
+    const gameReads: string[] = [];
+    cleanPage.on("request", (request) => {
+      if (
+        request.method() === "GET" &&
+        request.url() === `${API_URL}/games/${GAME_ID}`
+      ) {
+        gameReads.push(request.url());
+      }
+    });
     await cleanPage.route(`${API_URL}/**`, (route) => {
       apiRequests += 1;
       return route.abort();
@@ -626,9 +587,9 @@ test("[P-11] Bundle exported and imported without API", async ({ browser }) => {
     await cleanPage.reload({ waitUntil: "domcontentloaded" });
     await waitForFinal(cleanPage);
     await expect(cleanPage.getByText(/Tiburones 0 — 1 Faros/)).toBeVisible();
-    expect(apiRequests).toBeGreaterThan(0);
+    expect(gameReads).toEqual([]);
     await shot(cleanPage, "P-11-imported-without-api");
-    evidence("P-11", { bundlePath, hash, importNotice, apiRequests, format: bundle.format });
+    evidence("P-11", { bundlePath, hash, importNotice, apiRequests, gameReads, format: bundle.format });
   } finally {
     await cleanContext.close();
   }

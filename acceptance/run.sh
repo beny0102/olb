@@ -17,7 +17,9 @@ API_PID=""
 WEB_PID=""
 CONTAINER_STARTED=0
 
-mkdir -p "$RESULTS" "$LOGS" "$RESULTS/screenshots" "$RESULTS/evidence" "$RESULTS/downloads"
+mkdir -p "$RESULTS"
+find "$RESULTS" -mindepth 1 -maxdepth 1 ! -name .gitignore -exec rm -rf {} +
+mkdir -p "$RESULTS/screenshots" "$RESULTS/evidence" "$RESULTS/downloads" "$LOGS"
 : >"$LOGS/stack.log"
 
 log() { printf '%s %s\n' "$(date -u +%H:%M:%S)" "$*" | tee -a "$LOGS/stack.log"; }
