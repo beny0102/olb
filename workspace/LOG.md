@@ -5,6 +5,12 @@ lives in each repository's git log.
 
 ## 2026-12-05
 
+- Released `v0.1.0-rc.4` with owner approval: release branches fast-forwarded
+  to `main` in `olb-contract`, `olb-api`, `olb-web` and `olb-whitepaper`;
+  annotated tags on API (`d8a5ae7`), web (`4f3f8e0`) and whitepaper
+  (`2186d74`). Final verification before tagging: contract 96+41, API 530, web
+  613 + 24 E2E, acceptance 12/12. Tag CI green; the API `main` run failed in
+  "Initialize containers" (runner flake, same commit green on the tag run).
 - Prepared Phase 9 release `v0.1.0-rc.4` on `release/v0.1.0-rc.4` branches in
   `olb-api`, `olb-web`, `olb-contract` and `olb-whitepaper`. API and web gained
   Keep a Changelog entries; the coordinated release note covers phase

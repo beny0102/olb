@@ -1,80 +1,72 @@
 # OLB workspace status
 
 **Updated:** 2026-12-05
-**Phase:** 1 (scorekeeping) complete for synthetic pilots, including i18n, SSE
-load coverage and the two-replica run. No real league and no production deploy.
-Hardening phases 0–7 are implemented on `hardening/fase-*` branches; Phase 8
-documentation is on `hardening/fase-8`. Phase 9 release preparation is on
-`release/v0.1.0-rc.4` branches; no rc.4 tag has been created.
+**Phase:** 1 (scorekeeping) complete for synthetic pilots. The 2026-12-04
+remediation plan (phases 0–9) is merged to `main` and released as
+`v0.1.0-rc.4` (API, web, whitepaper; contract `v0.4.0`). No real league and no
+production deploy.
 
 ## Repositories
 
 | Repository | Branch | State |
 | --- | --- | --- |
-| `olb-contract` | `main` | pushed; tag `v0.4.0` |
-| `olb-api` | `main` | pushed; `a9bdd4d` (SSE budget) |
-| `olb-web` | `main` | pushed; `cc3ed39` (i18n) |
-| `olb-whitepaper` | `main` | pushed; `2439b4e` (release evidence) |
-| `olb-scorer` | `main` | retired, local only; archive at `archives/olb-scorer-v0.1.0-legacy.tar.gz` |
+| `olb-contract` | `main` | pushed; latest tag `v0.4.0` (`6e2258e`, shared domain); `main` adds CI on tags |
+| `olb-api` | `main` | pushed; tag `v0.1.0-rc.4` (`d8a5ae7`) |
+| `olb-web` | `main` | pushed; tag `v0.1.0-rc.4` (`4f3f8e0`) |
+| `olb-whitepaper` | `main` | pushed; tag `v0.1.0-rc.4` (`2186d74`) |
+| `olb-scorer` | `main` | retired, local only; README marked archived; archive at `archives/olb-scorer-v0.1.0-legacy.tar.gz` |
 | `olb-sim`, `olb-vision` | `main` | Phase 0 scaffolds, unchanged |
 
-The Phase 1 release keeps the scorer in `olb-web` at `/score`. The standalone
-`olb-scorer` is not published or deployed. Its tag `v0.1.0-legacy` remains the
-legacy draft exporter; the local archive SHA-256 is
-`e8a12f4152af25192ced3c1ccafd75a109169227222a4d786d6953792216e5a1`.
-`v0.1.0-rc.3` is the latest pushed tag; `rc.4` is not tagged yet.
+The scorer lives in `olb-web` at `/score`. The standalone `olb-scorer` is not
+published or deployed; its tag `v0.1.0-legacy` remains the legacy draft
+exporter (archive SHA-256
+`e8a12f4152af25192ced3c1ccafd75a109169227222a4d786d6953792216e5a1`). The workspace file
+`archives/README.md` (outside git) lists every archive and checksum.
 
 ## Hardening
 
-Phase 0 of the 2026-12-04 remediation plan is merged and CI is green. Phase 1
-(security and privacy) is implemented on `hardening/fase-1` branches in
-`olb-api`, `olb-web` and this repository, pending owner approval to merge and
-push. Phase 2 (contract v0.3) is implemented and consumer-verified on
-`hardening/fase-2` branches in `olb-contract`, `olb-api`, `olb-web` and this
-repository, also pending approval. Phase 3 (shared domain) is implemented and
-verified on `hardening/fase-3` branches in `olb-contract`, `olb-api`, `olb-web`
-and this repository, pending approval. Phase 4 (API integrity) is implemented
-and verified on `hardening/fase-4` in `olb-api` and this repository, pending
-approval. Phase 5 (offline scorer and web client robustness) is implemented and
-verified on `hardening/fase-5` in `olb-web`, `olb-api` and this repository,
-pending approval. Phase 6 (code quality) is implemented and verified on
-`hardening/fase-6` in `olb-web`, `olb-api` and `olb-contract`, pending approval.
-Phase 7 (deploy and ops) is implemented and verified on `hardening/fase-7` in
-`olb-api`, `olb-web` and this repository, pending approval. Phase 8
-(documentation) is implemented on `hardening/fase-8` in `olb-whitepaper`,
-pending approval and parallel with the ADR cleanup; README, vision, the release
-procedure, the scaled-plan paths, pilot errata, the design brief, the archives
-README and the documentation rows were updated. Phase 9 (release preparation)
-is implemented on `release/v0.1.0-rc.4` branches in `olb-api`, `olb-web`,
-`olb-contract` and this repository: API/web changelogs, the coordinated rc.4
-release note and `v*` tag triggers on the main CI workflows. No rc.4 tag has
-been created; the release awaits owner approval. The audit verdict, findings
-register and phase plan are in
-[`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Phase 0 covered
-pilot dump protection, an ephemeral test stack, the full API and web suites and
-builds, CI Postgres/Redis and a contract pin, non-blocking lint, the 181-item
-register and the versioned workspace files.
+The 2026-12-04 audit produced a 181-item register and a nine-phase plan; both are
+in [`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Every phase was
+built on branches, verified (unit, integration with Postgres/Redis, browser and
+cross-repo acceptance where applicable), approved by the owner and merged:
+
+| Phase | Scope | Decision records |
+| --- | --- | --- |
+| 0 | Baseline: pilot dumps protected, ephemeral test stack, CI with Postgres/Redis, contract pin, lint | — |
+| 1 | Security and privacy of minors | ADR 0013 |
+| 2 | Contract 0.3 (open event types, SSE frames, amendment targets, private fields) | ADR 0014 |
+| 3 | Shared baseball domain `@olb/contract/domain` (0.4.0) | ADR 0015 |
+| 4 | API integrity, concurrency and operability | ADR 0016 |
+| 5 | Offline scorer and web client robustness | — |
+| 6 | Code quality, blocking lint, Playwright, enforced CSP | — |
+| 7 | Canonical deployment, database roles, TLS, acceptance suite, demo | ADR 0017, ADR 0018 |
+| 8 | Documentation truth, ADR supersessions, DCO in CI | ADR 0019 |
+| 9 | Release `v0.1.0-rc.4`: changelogs, release note, CI on tags | — |
+
+Register at release (181 items): 174 Done, 2 Partial (AUD-SEC-09 session
+storage pending production domains; AUD-PRIV-10 unknown payload fields visible
+to members and not redactable), 3 Accepted limitations (AUD-DOM-09, AUD-DOM-14,
+AUD-API-25) and 2 Open follow-ups (AUD-CON-19 precompiled validators to drop
+`'unsafe-eval'`; AUD-WEB-36 web unit coverage about 30%).
 
 ## Release preparation (2026-12-05, Phase 9)
 
-- `release/v0.1.0-rc.4` exists in `olb-api`, `olb-web`, `olb-contract` and
-  `olb-whitepaper`. The coordinated release targets API, web and whitepaper at
-  `v0.1.0-rc.4`; contract stays at `v0.4.0`.
-- API and web have a Keep a Changelog `CHANGELOG.md`: one rc.4 entry grouped by
-  change type with operator-visible breaks called out, plus reconstructed
-  rc.3/rc.2/rc.1 one-liners.
-- The coordinated release note is
-  [`../docs/release-notes/v0.1.0-rc.4.md`](../docs/release-notes/v0.1.0-rc.4.md),
-  linked from the release-notes index. It records the phase highlights, exact
-  operator actions, the rc.3 upgrade path, verification evidence, known limits
-  and manual steps.
-- The main CI workflows in `olb-api`, `olb-web` and `olb-contract` now include
-  `tags: ['v*']`; the DCO workflow still runs only on `main` and pull requests.
-  The YAML files were parsed and the triggers inspected. No product code changed,
-  so the test suites were not rerun for Phase 9.
-- `AUD-OPS-10` is Done (Phase 9). The tags and GitHub releases remain pending
-  owner approval and must be created only after CI is green on the tagged
-  commits.
+- Released 2026-12-05 with owner approval: annotated tags `v0.1.0-rc.4` on
+  `olb-api` (`d8a5ae7`), `olb-web` (`4f3f8e0`) and `olb-whitepaper`
+  (`2186d74`); contract stays at `v0.4.0`. Release note:
+  [`../docs/release-notes/v0.1.0-rc.4.md`](../docs/release-notes/v0.1.0-rc.4.md);
+  API and web `CHANGELOG.md`.
+- Final verification on the release code (orchestrator, 2026-12-05): contract
+  96 TS + 41 Python tests; API 68 files / 530 tests with Postgres+Redis, lint 0,
+  audit 0; web 58 files / 613 unit tests + 24 Playwright (mocked API), lint 0,
+  audit 0; acceptance suite 12/12 on a real stack (40.4 s Playwright).
+- CI on the tags: green for `olb-api` and `olb-web` (`v*` trigger). The `main`
+  run of `olb-api` at `d8a5ae7` failed in "Initialize containers" (runner
+  service-container start, before any repository step); the tag run on the same
+  commit passed, so it is an infrastructure flake — re-run it from the Actions
+  tab. DCO runs passed on all four repositories.
+- GitHub releases (UI) were not created; the annotated tags and the release
+  note are the release record.
 
 ## Verification (2026-12-05, Phase 7)
 
@@ -283,11 +275,11 @@ register and the versioned workspace files.
 
 ## Runtime
 
-- `olb-postgres` is running on `127.0.0.1:5432`.
-- The scaled stack and its database were stopped and removed after the pilot; the
-  basic pilot database `olb_pilot_auto` and its dump are kept for review.
-- API, web, Redis and the scaled stack are stopped. Host Caddy on port 3400 was
-  not touched.
+- `olb-postgres` is running on `127.0.0.1:5432` with the basic pilot database
+  `olb_pilot_auto`; it was never touched during the remediation.
+- No OLB API, web, Redis, test or acceptance containers are running; 15 stale
+  OLB images and the root `node_modules` cache were removed with owner approval.
+- Host Caddy on port 3400 and Tailscale (8443) were not touched.
 - No production deploy, cutover or legacy draft migration was performed.
 
 ## Backlog
@@ -321,14 +313,13 @@ release notes.
 
 ## Next step
 
-Review and approve the Phase 8 `hardening/fase-8` documentation branch, the
-parallel ADR worktree, the remaining hardening branches (Phase 1
-`hardening/fase-1` through Phase 7 `hardening/fase-7`) and the Phase 9
-`release/v0.1.0-rc.4` branches in all four repositories. Merge and push, confirm
-the GitHub Actions runs, then create and push the annotated API, web and
-whitepaper tags `v0.1.0-rc.4`, publish their GitHub releases and record the tag
-SHAs and CI run links here. Contract `v0.3.0` and `v0.4.0` already exist and are
-pushed; contract only needs the tag-triggered CI change. Use
-[`../docs/release-phase-1.md`](../docs/release-phase-1.md) as the release
-procedure. Before a real league, close BL-09 (native-speaker copy review and a
-consent-backed pilot); BL-08 remains deferred.
+1. Re-run the failed `olb-api` `main` CI run for `d8a5ae7` from the Actions tab
+   (infrastructure flake; the tag run on the same commit is green).
+2. Watch the first nightly run of `acceptance.yml` (03:17 UTC) and fix anything it
+   finds in the cross-repo checkout.
+3. Before a real league: close BL-09 (native-speaker copy review and a
+   consent-backed pilot), decide session storage once production domains exist
+   (ADR 0018), and keep BL-08 (video) deferred unless video is in scope.
+4. Follow-ups from the register: AUD-CON-19 (precompiled Ajv validators to drop
+   `'unsafe-eval'`), AUD-WEB-36 (raise web unit coverage), AUD-PRIV-10.
+5. Next product phase per the whitepaper roadmap: Phase 2 (simulation and 3D).
