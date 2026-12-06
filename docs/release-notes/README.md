@@ -11,7 +11,7 @@ procedure, and copied into the corresponding GitHub release body.
 | --- | --- | --- |
 | `olb-contract` | `v0.3.0` | `contract-v0.3.0.md` |
 | `olb-contract` | `v0.4.0` | `contract-v0.4.0.md` |
-| `olb-api` + `olb-web` | `v0.1.0-rc.4` | `v0.1.0-rc.4.md` |
+| `olb-api` + `olb-web` | `v0.1.0-rc.4` | [v0.1.0-rc.4.md](v0.1.0-rc.4.md) |
 | Final release | `v0.1.0` | `v0.1.0.md` |
 
 Standalone component tags use `<repository>-<tag>.md`, as the contract notes
