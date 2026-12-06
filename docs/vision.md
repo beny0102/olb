@@ -285,7 +285,7 @@ envelope with client `subscribe` and `ping` frames is superseded.
 
 ```
 ← { "type": "snapshot",  "gameId": "0192f3a0-...", "seq": 148, "state": { ... } }
-← { "type": "state",     "gameId": "0192f3a0-...", "seq": 149, "event": { ... }, "state": { ... } }
+← { "type": "state",     "gameId": "0192f3a0-...", "seq": 149, "state": { ... } }
 ← { "type": "heartbeat", "gameId": "0192f3a0-...", "seq": 149, "lastSeq": 149, "serverTime": "2026-04-11T23:41:09.002Z" }
 ```
 
@@ -400,15 +400,15 @@ implemented.
 
 ### 8.1 Viewer
 
-- React Three Fiber over Three.js, WebGL2, with a **2D field diagram fallback** when WebGL is unavailable or the device is too weak. The fallback is a first-class view, not an error page.
+- React Three Fiber over Three.js, WebGL2. A **2D field diagram fallback** when WebGL is unavailable or the device is too weak is **planned, not implemented**; the shipped viewer requires WebGL.
 - Interpolation buffer of **150 ms**; extrapolation capped at 250 ms, after which the object holds its last position and visually "settles". Rubber-banding is worse than a small stutter.
 - Instanced meshes and LODs; the crowd of 18 players should cost less than the field does.
 - Mobile budgets: 60 fps desktop, a stable 30 fps on a mid-range Android, initial JS under 250 KB gzipped for the viewer route, first meaningful field paint under 2 s on 4G.
 - Replay from the event log is the same renderer as live, reading from a different source. One code path, two clocks.
 
 **Status (2026-12-05):** the shipped viewer has a 3D pitch view for synthetic
-trajectories and a 2D fallback; the full 3D field, animated fielding plays and
-the measured-telemetry path are not implemented. The interpolation, frame-rate,
+trajectories; the 2D fallback, full 3D field, animated fielding plays and the
+measured-telemetry path are not implemented. The interpolation, frame-rate,
 bundle-size and first-paint figures above are **targets, not measurements**:
 none has been benchmarked in the shipped viewer. The only measured performance
 evidence is the [SSE load and soak report](sse-load-2026-11-23.md). On narrow

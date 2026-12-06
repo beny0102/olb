@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-05
 - **Deciders:** project maintainer
-- **Supersedes:** the realtime message formats in [whitepaper §5.8](../vision.md#58-realtime-envelope) and the message-format part of [ADR 0010](0010-realtime-transport-phase-1.md); the SSE transport decision in ADR 0010 stands
+- **Supersedes:** the realtime message formats in [whitepaper §5.8](../vision.md#58-realtime-frames) and the message-format part of [ADR 0010](0010-realtime-transport-phase-1.md); the SSE transport decision in ADR 0010 stands
 - **Related:** [ADR 0004](0004-data-contract.md) (data contract and versioning), [ADR 0007](0007-client-event-ids-and-revisions.md) (revisions), [ADR 0008](0008-event-0-2-additive-scoring.md) (event schema 0.2), [ADR 0011](0011-multi-replica-redis.md) (realtime fan-out), [ADR 0013](0013-personal-data-in-the-event-log.md) (private fields), [audit 2026-12-04](../audit-2026-12-04.md) (AUD-CON-01 to AUD-CON-08, AUD-PRIV-10)
 
 ## Context

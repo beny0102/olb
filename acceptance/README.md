@@ -109,23 +109,20 @@ writes the post-teardown `docker ps` / `ss` output.
 - **`seed:full` and the legacy scorer/draft path.** Outside this checklist;
   the legacy repo is frozen. They keep separate tests.
 
-## CI, when it is added
+## CI
 
-CI should run the same command on a Linux runner with Docker and Playwright's
-Chromium preinstalled:
+The suite runs from the
+[acceptance workflow](../.github/workflows/acceptance.yml) on a nightly schedule
+(`17 3 * * *`, 03:17 UTC) and on manual dispatch. A
+dispatch accepts optional `contract_ref`, `api_ref` and `web_ref` inputs, all
+defaulting to `main`, so a candidate can be checked before it is tagged.
 
-```yaml
-- run: cd acceptance && npm ci
-- run: cd acceptance && npx playwright install --with-deps chromium
-- run: cd acceptance && npm test
-- uses: actions/upload-artifact@v4
-  if: always()
-  with:
-    name: acceptance-results
-    path: acceptance/results/
-```
+The workflow checks out `olb-whitepaper`, `olb-contract`, `olb-api` and
+`olb-web` side by side, installs Node 24 and Chromium, runs `npm test` with
+`CI=true`, and uploads `acceptance/results/` as an artifact for 14 days,
+including failures. It relies on the runner's disposable Docker daemon and the
+ephemeral loopback ports; there is no shared Postgres service. The job timeout
+is 40 minutes. Keep `workers: 1`: the items share one game by design.
 
-Give the job a disposable Docker daemon (or a runner where the ephemeral
-container and loopback ports are allowed), no shared Postgres service, and a
-timeout above the observed runtime. Keep `workers: 1`: the items share one
-game by design. Do not cache `results/`; always upload it, including failures.
+As of 2026-12-05 the workflow has not yet run on GitHub; the first run happens
+after the hardening branches merge.

@@ -100,10 +100,14 @@ install path.
 | Live play-by-play from a phone | ✅ | ✅ | planned |
 | Line score, standings, season stats | ✅ | ✅ | planned |
 | Per-player box score | ✅ (league games) | ✅ (seeded league) | planned |
-| 3D pitch view (synthetic trajectory) | — | ✅ | planned |
+| 3D pitch view (synthetic trajectory) | ✅ (games with `pitch` events) | ✅ | planned |
 | 3D field with animated plays | — | planned | planned |
-| Pitch location, speed, break | — | seeded | planned |
+| Pitch location, speed, break | ✅ (synthetic) | seeded | planned |
 | Multi-camera 3D trajectory | — | — | planned |
+
+The shared `olb-web` pitch viewer renders the synthetic trajectory, speed and
+break carried by `pitch` events in any profile, and shows an empty state when a
+game has none. It is not camera measurement.
 
 Eligibility windows, configurable tiebreaks and `statsVersion` pinning are
 backlog, not implemented; see [vision §7](docs/vision.md#7-core-layer). `demo`
@@ -187,10 +191,14 @@ Each phase must leave the previous one working. There is no "big rewrite" slot i
 synthetic pilots. The compatibility surface, league ERP, privacy baseline,
 per-player box score and cookie-selected Spanish/English UI (ADR 0012) are
 implemented. A seeded game can be scored offline in `/score`, synced to the API
-and followed in the viewer. The 2026-11-23 acceptance runs passed 12/12 on the
-basic package and again on the two-replica package; a later drill
-rolled code back to `v0.1.0-rc.3` against a migrated database. The 2026-12-04
-audit's hardening phases 0–7 are implemented on `hardening/fase-*` branches. No
+and followed in the viewer. The [basic pilot](docs/pilot-run-2026-11-23.md)
+passed P-01 to P-11 and the data half of P-12; the
+[two-replica pilot](docs/pilot-scaled-2026-11-23.md) passed P-01 to P-12 with
+reservations, including an offline segment of 12 of 54 outs. The automated
+acceptance suite passed 12/12 on a single basic stack on 2026-12-05. A later
+drill rolled code back to `v0.1.0-rc.3` against a migrated database. The
+2026-12-04 audit's hardening phases 0–7 are implemented on
+`hardening/fase-*` branches. No
 real league has used the system, no production deployment exists, and there is
 no final release tag: `v0.1.0-rc.3` is the latest pushed candidate, rc.4 is not
 tagged. Realtime is SSE plus polling (ADR 0010, ADR 0014): one API replica by
