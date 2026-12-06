@@ -3,7 +3,7 @@
 **Document status:** draft v0.2 · reviewed 2026-12-05
 **Scope:** architecture, data contract, and delivery plan. Phase 1 is implemented for synthetic pilots; there is no real league.
 **Audience:** contributors, reviewers, and anyone evaluating whether this project is technically serious.
-**Implementation snapshot:** the API, web app and acceptance suite are in [`olb-api`](https://github.com/beny0102/olb-api), [`olb-web`](https://github.com/beny0102/olb-web) and the [acceptance suite](acceptance/README.md). The [README](../README.md) is the authoritative status page.
+**Implementation snapshot:** the API, web app and acceptance suite are in [`olb-api`](https://github.com/beny0102/olb-api), [`olb-web`](https://github.com/beny0102/olb-web) and the [acceptance suite](../acceptance/README.md). The [README](../README.md) is the authoritative status page.
 
 ---
 
