@@ -98,8 +98,8 @@ it must clone the repository and check out a tag.
   the consumers a reproducible reference.
 - **Git submodule for the contract.** Rejected: a submodule pins one commit for
   the whole checkout, has a detached-HEAD workflow and does not let two
-  consumers in one workspace pin different tags. ADR 0002 rejected submodules
-  for the same reason.
+  consumers in one workspace pin different tags. ADR 0002 also rejected
+  submodules.
 - **Vendor the generated types and fixtures into each consumer.** Rejected:
   it duplicates the schema and the fixtures and makes drift invisible until a
   runtime failure.

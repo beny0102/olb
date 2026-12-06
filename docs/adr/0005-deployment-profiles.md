@@ -9,8 +9,8 @@
 **Status note (2026-12-05):** The profile names and the support boundary remain
 useful vocabulary. ADR 0017 replaces the `basic`/`demo` implementation in this
 repository with a demo-only compose file, and ADR 0018 makes `olb-api/deploy`
-the canonical production deployment. The implementation-status paragraph above
-is therefore historical.
+the canonical production deployment. The implementation-status paragraph in this
+ADR is therefore historical.
 
 ## Context
 
