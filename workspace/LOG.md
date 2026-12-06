@@ -5,6 +5,29 @@ lives in each repository's git log.
 
 ## 2026-12-05
 
+- Verified Phase 7 deploy and operations on `hardening/fase-7` in `olb-api`,
+  `olb-web` and `olb-whitepaper`. API: canonical deploy packages with owner and
+  runtime Postgres roles, TLS gateway, generated secrets, backup encryption and
+  validated restore, Node 24, one-shot migrations, port 3001, 24 h sliding
+  sessions and idempotent append before validation; 68 files / 530 tests with
+  Postgres and Redis, lint 0, build clean. Proofs: HTTPS 200 with HSTS and
+  HTTP-to-HTTPS 301, runtime role denied mutation of `events` and `audit_log`,
+  Redis `NOAUTH` without password, corrupt dump rejected before target
+  creation, valid restore of 208 events.
+- Web (`hardening/fase-7`): environment contract, no mixed-content fallback,
+  Node 24 image, session-expiry UX and acceptance bug fixes; 58 files / 613
+  unit tests, lint 0, Playwright 24/24 with a mocked API.
+- Whitepaper (`hardening/fase-7`): acceptance suite 12/12 twice by the agent
+  and once by the orchestrator (39.9 s Playwright, about 57 s end to end);
+  demo-only compose proven end to end; `workspace.dockerignore` keeps the
+  contract build in the Docker context; acceptance CI added, not yet run
+  remotely. Register: Phase 7 rows closed, AUD-SEC-09 remains partial,
+  AUD-API-25 accepted as a limitation, three rows moved to Phase 8, seven
+  acceptance regressions added; 181 rows.
+- Workspace cleanup with owner approval: stale remote branches deleted, the
+  pre-purge tag archived as
+  `archives/olb-web-backup-pre-purge-465a810.bundle` and deleted locally, 15
+  stale OLB images and the root `node_modules` cache removed.
 - Verified Phase 6 code quality. Web (`hardening/fase-6`; admin, scorer/portal
   and e2e branches built in parallel, plus integration commits): admin and
   scoring monoliths split (`catalog-lists` 2,014 lines into section modules,

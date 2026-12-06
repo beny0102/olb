@@ -35,13 +35,37 @@ and verified on `hardening/fase-4` in `olb-api` and this repository, pending
 approval. Phase 5 (offline scorer and web client robustness) is implemented and
 verified on `hardening/fase-5` in `olb-web`, `olb-api` and this repository,
 pending approval. Phase 6 (code quality) is implemented and verified on
-`hardening/fase-6` in `olb-web`, `olb-api` and `olb-contract`, pending approval;
-Phase 7 (deploy and ops) is next. The audit verdict, findings register and
-phase plan are in
-[`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Phase 0 covered
-pilot dump protection, an ephemeral test stack, the full API and web suites and
-builds, CI Postgres/Redis and a contract pin, non-blocking lint, the 174-item
-register and the versioned workspace files.
+`hardening/fase-6` in `olb-web`, `olb-api` and `olb-contract`, pending approval.
+Phase 7 (deploy and ops) is implemented and verified on `hardening/fase-7` in
+`olb-api`, `olb-web` and this repository, pending approval; Phase 8
+(documentation) is next. The audit verdict, findings register and phase plan
+are in [`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Phase 0
+covered pilot dump protection, an ephemeral test stack, the full API and web
+suites and builds, CI Postgres/Redis and a contract pin, non-blocking lint, the
+181-item register and the versioned workspace files.
+
+## Verification (2026-12-05, Phase 7)
+
+- API (`hardening/fase-7`; canonical deploy packages, Postgres roles, TLS,
+  generated secrets, backups and restore, Node 24, `MIGRATE_ON_START`, port
+  3001, 24 h sliding sessions, idempotent append before validation and
+  `seed-demo` removed): 68 files / 530 tests with Postgres and Redis; lint 0;
+  build clean. Deploy proofs: HTTPS 200 with HSTS through the gateway and an
+  HTTP-to-HTTPS 301; the runtime role was denied `UPDATE`, `DELETE` (even with
+  the purge setting) and `TRUNCATE` on `events` and `audit_log`; Redis returned
+  `NOAUTH` without its password; a corrupt dump was rejected before the target
+  was created; a valid restore produced 208 events.
+- Web (`hardening/fase-7`; environment contract, no mixed-content fallback,
+  Node 24 image, session-expiry UX and the acceptance bug fixes): 58 files /
+  613 unit tests; lint 0; Playwright 24/24 with a mocked API.
+- Whitepaper (`hardening/fase-7`): the acceptance suite passed 12/12 in two
+  runs by the agent and once more by the orchestrator (39.9 s Playwright, about
+  57 s end to end); the demo-only compose was proven end to end;
+  `workspace.dockerignore` keeps the contract build in the image context; the
+  acceptance CI workflow exists but has not run remotely. Workspace cleanup was
+  done with owner approval.
+- Not verified: ACME with a real public domain, real age encryption, `up.sh`
+  end to end and the new remote CI workflows.
 
 ## Verification (2026-12-05, Phase 6)
 
@@ -267,9 +291,9 @@ release notes.
 
 Review and approve the Phase 1 `hardening/fase-1`, Phase 2 `hardening/fase-2`,
 Phase 3 `hardening/fase-3`, Phase 4 `hardening/fase-4`, Phase 5
-`hardening/fase-5` and Phase 6 `hardening/fase-6` branches, then merge and push
-them, confirm the GitHub Actions runs and create the contract tags `v0.3.0` and
-`v0.4.0` on merge. Start Phase 7 (deploy and ops) from the register in
-[`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Before a real
-league, close BL-09 (native-speaker copy review and a consent-backed pilot);
-BL-08 remains deferred.
+`hardening/fase-5`, Phase 6 `hardening/fase-6` and Phase 7 `hardening/fase-7`
+branches, then merge and push them, confirm the GitHub Actions runs and create
+the contract tags `v0.3.0` and `v0.4.0` on merge. Start Phase 8 (documentation)
+from the register in [`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md).
+Before a real league, close BL-09 (native-speaker copy review and a
+consent-backed pilot); BL-08 remains deferred.
