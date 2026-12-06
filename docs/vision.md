@@ -1,9 +1,9 @@
 # Open League Baseball — Technical Vision
 
-**Document status:** draft v0.1 · 2026-10-31
-**Scope:** architecture, data contract, and delivery plan. No implementation yet.
+**Document status:** draft v0.2 · reviewed 2026-12-05
+**Scope:** architecture, data contract, and delivery plan. Phase 1 is implemented for synthetic pilots; there is no real league.
 **Audience:** contributors, reviewers, and anyone evaluating whether this project is technically serious.
-**Implementation snapshot:** the first verified deploy slice is in the [D4 case study](case-study.md).
+**Implementation snapshot:** the API, web app and acceptance suite are in [`olb-api`](https://github.com/beny0102/olb-api), [`olb-web`](https://github.com/beny0102/olb-web) and the [acceptance suite](acceptance/README.md). The [README](../README.md) is the authoritative status page.
 
 ---
 
@@ -17,7 +17,7 @@ It combines three things that are usually sold separately and priced accordingly
 2. A **hybrid scorekeeping and computer-vision pipeline** that produces play-by-play plus spatial telemetry.
 3. A **live 3D game-day viewer** in the browser, in the spirit of MLB Gameday.
 
-The project is currently a **portfolio-grade design exercise**, not a product with users. There is no pilot league. This document is written so that a skeptical reader can tell what is specified, what is guessed, and what is not started.
+The project has completed Phase 0 and Phase 1 for **synthetic pilots**, not for a real league. There is no production deployment and no league using it. This document is written so that a skeptical reader can tell what is specified, what is running, and what is not started; the [README](../README.md) tracks the current position and its evidence.
 
 ## 2. The problem
 
@@ -104,7 +104,7 @@ flowchart LR
 - **Capture → core** is untrusted input. Every event is validated against the contract, attributed to an actor, and rejected if it violates the state machine.
 - **Vision → core** produces *proposals*, not facts. A proposal enters an inbox and becomes game data only under the rules in 7.2.
 - **Core → viewer** is public and read-only. The public surface never exposes non-public player fields (Section 10).
-- **Admin → core** is authenticated and role-gated; every mutation is audited.
+- **Admin → core** is authenticated and role-gated; sensitive administrative mutations are audited ([ADR 0016](adr/0016-database-integrity-and-audit.md)).
 
 ### 4.2 Technology choices and rejected alternatives
 
@@ -112,7 +112,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | API | NestJS (TypeScript) | Django, FastAPI | Shared types with the frontend via the contract; teams already know TS |
 | DB | PostgreSQL 16 + JSONB | MongoDB, TimescaleDB | Relational integrity for league data; JSONB for telemetry payloads; Timescale only if volume demands it |
-| Realtime | SSE snapshot/state + polling fallback; Redis Pub/Sub fan-out for multi-replica deployments (ADR 0011); WebSocket + Redis Streams deferred | Socket.IO, raw MQTT to clients | Explicit envelope, snapshot/delta semantics, no vendor client lock-in; see ADR 0010 and ADR 0011 |
+| Realtime | SSE snapshot/state/heartbeat + polling fallback (ADR 0010, ADR 0014); Redis Pub/Sub fan-out for multi-replica deployments (ADR 0011); WebSocket + Redis Streams deferred | Socket.IO, raw MQTT to clients | Explicit envelope, snapshot/delta semantics, no vendor client lock-in |
 | Jobs | Scripts and in-process work in Phase 1; BullMQ (Redis) deferred | Kafka, RabbitMQ | One datastore for queue and fan-out at this scale |
 | Vision | Python, OpenCV, Ultralytics YOLO, custom triangulation | Full CV framework, cloud inference | The hard part is calibration and math, not the detector |
 | Simulator | Godot 4 headless | Blender scripting | Real-time deterministic physics, scriptable export, runs headless |
@@ -144,7 +144,7 @@ This is the core of the project. Everything else is replaceable.
   "type": "pitch",
   "source": "human",
   "confidence": 1.0,
-  "actor": { "kind": "user", "id": "usr_01HX..." },
+  "actor": { "kind": "user", "id": "0192f3a2-1d44-7b10-8e21-4f5a6b7c8d90" },
   "revisionOf": null,
   "payload": {}
 }
@@ -184,12 +184,12 @@ This is the core of the project. Everything else is replaceable.
 ```json
 {
   "pitchNo": 3,
-  "batter": "ply_01HX...",
-  "pitcher": "ply_01HX...",
+  "batter": "0192f3a1-7c2e-7c31-9a3f-2b1d4e5f6a70",
+  "pitcher": "0192f3a1-8d3f-7d42-ab50-3c2e5f607182",
   "count": { "balls": 1, "strikes": 2 },
   "call": "S",
   "pitchType": "FF",
-  "trackRef": "trk_01HX..."
+  "trackRef": "0192f3a1-9e40-7e53-bc61-4d3f60718293"
 }
 ```
 
@@ -211,13 +211,13 @@ The play is described with **Retrosheet-style event codes plus modifiers**, and 
 
 ```json
 {
-  "batter": "ply_01HX...",
+  "batter": "0192f3a1-7c2e-7c31-9a3f-2b1d4e5f6a70",
   "code": "D7/L",
   "description": "Double to left, line drive",
-  "fielders": [{ "player": "ply_01HX...", "position": "7", "role": "assist" }],
+  "fielders": [{ "player": "0192f3a1-af51-7f64-cd72-5e4071829304", "position": "7", "role": "assist" }],
   "runsBattedIn": 1,
-  "runnersAdvanced": [{ "player": "ply_01HX...", "from": "1", "to": "3", "on": "hit" }],
-  "trackRef": "trk_01HX...",
+  "runnersAdvanced": [{ "player": "0192f3a1-b062-7085-de83-6f5182930415", "from": "1", "to": "3", "on": "hit" }],
+  "trackRef": "0192f3a1-9e40-7e53-bc61-4d3f60718293",
   "raw": "D7/L"
 }
 ```
@@ -231,7 +231,7 @@ Telemetry is separate from events and joined by reference. A game can have zero 
 ```json
 {
   "contract": "olb.track/1",
-  "id": "trk_01HX...",
+  "id": "0192f3a1-c173-7196-ef94-706293041526",
   "gameId": "0192f3a0-...",
   "kind": "pitch",
   "source": "vision",
@@ -276,26 +276,28 @@ Non-negotiable, because every downstream bug traces back to here:
 
 Statcast publishes in feet with its own convention; the import adapter converts and records the original values. No mixed-unit data ever enters storage.
 
-### 5.8 Realtime envelope
+### 5.8 Realtime frames
 
-The gateway speaks one envelope in each direction. JSON in v1; the schema is transport-neutral if a binary encoding is ever justified.
+Phase 1 uses Server-Sent Events for the viewer, one read-only stream per game
+([ADR 0010](adr/0010-realtime-transport-phase-1.md)). Contract 0.3 defines the
+frame types ([ADR 0014](adr/0014-contract-0-3.md)); the earlier WebSocket
+envelope with client `subscribe` and `ping` frames is superseded.
 
 ```
-→ { "type": "subscribe", "gameId": "...", "fromSeq": 120 }
-← { "type": "snapshot", "gameId": "...", "seq": 148, "state": { ... } }
-← { "type": "event",    "gameId": "...", "seq": 149, "event": { ... } }
-← { "type": "heartbeat", "serverTime": "2026-04-11T23:41:09.002Z" }
-→ { "type": "ping" }
+← { "type": "snapshot",  "gameId": "0192f3a0-...", "seq": 148, "state": { ... } }
+← { "type": "state",     "gameId": "0192f3a0-...", "seq": 149, "event": { ... }, "state": { ... } }
+← { "type": "heartbeat", "gameId": "0192f3a0-...", "seq": 149, "lastSeq": 149, "serverTime": "2026-04-11T23:41:09.002Z" }
 ```
 
 Rules:
 
-1. Every subscriber receives a **snapshot** first, then deltas. Late joiners are never replayed an unbounded history.
-2. `fromSeq` resumes from the server's ring buffer (last 500 events per game). If the requested sequence has been evicted, the server answers with a fresh snapshot.
-3. Clients detect gaps in `seq` and re-subscribe with their last applied sequence. They never guess.
-4. Unknown fields are ignored; unknown `type` values are logged and skipped. Forward compatibility by default.
-5. One writer per game, enforced by an advisory lock. The `seq` counter lives with the game row, not in the client.
-6. Backpressure: a slow client is dropped and must resubscribe. The server never buffers unboundedly.
+1. One **snapshot** on connect, then one **state** frame per appended event. There is no client subscribe or ping frame; an idle stream receives a heartbeat every 15 seconds.
+2. There is no replay buffer. A client that falls behind reconnects and receives a fresh snapshot; `lastSeq` orders frames, it does not resume a history.
+3. Clients reject a frame whose cursor is older than the one already applied, and merge re-read event pages by event `id`.
+4. Unknown frame types are ignored; unknown event types are preserved by the API and skipped by the viewer.
+5. One writer per game, enforced by a database lock. The `seq` counter lives with the game row, not in the client.
+6. Backpressure: a slow client is disconnected and must reconnect; the server never buffers unboundedly. The stream caps are 500 per API replica and 20 per IP ([ADR 0018](adr/0018-canonical-self-hosted-deployment.md)).
+7. When EventSource fails, the viewer falls back to polling state and event ranges with exponential backoff.
 
 ## 6. Capture layer
 
@@ -351,10 +353,10 @@ League → Season → Division → Team → RosterEntry → Player
 Game → Lineup → Event (append-only) → DerivedState
 ```
 
-- `RosterEntry` carries an **eligibility window** and jersey number, because amateur leagues have registration deadlines and sanctions that a plain roster cannot express.
-- `Game` carries rules profile, venue, umpires, scheduled start, actual start, and the `statsVersion` used when published.
-- Standings are computed from games, with the league's tiebreak policy as configuration.
-- Every mutation is audited: who changed what, when, and from which IP.
+- `RosterEntry` is specified to carry an **eligibility window** and jersey number, because amateur leagues have registration deadlines and sanctions that a plain roster cannot express. **Status:** rosters and jersey numbers exist; eligibility windows are not enforced.
+- `Game` is specified to carry rules profile, venue, umpires, scheduled start, actual start, and the `statsVersion` used when published. **Status:** rules profile and venue are stored; `statsVersion` pinning is not implemented.
+- Standings are computed from games, with the league's tiebreak policy as configuration. **Status:** standings are computed with a fixed policy; per-league tiebreak configuration is backlog.
+- Sensitive administrative actions write an append-only audit log (`audit_log`, [ADR 0016](adr/0016-database-integrity-and-audit.md)): actor, action, target, timestamp and metadata. The original "every mutation audited with client IP" promise is not implemented; the log has no client IP.
 
 ### 7.2 Hybrid state: authority and reconciliation
 
@@ -379,11 +381,18 @@ Operational rules:
 
 This is slower than "the AI fixes it automatically". It is also the only version that survives contact with a real scorer, a real umpire, and a real protest.
 
+**Status (2026-12-05):** the API has a proposal inbox and a resolve endpoint
+with a local pitch/outcome vocabulary; proposals never enter the event log until
+a human accepts them. The contract has no proposal schema yet, so the vision
+producer and the automatic confidence allowlist are planned, not implemented
+([AUD-CON-13](audit-2026-12-04.md)). Two-person proposer mode is not
+implemented.
+
 ### 7.3 Derived state and statistics
 
 - Game state (outs, count, bases, score, lineup turn) is a fold over the event log. The fold is deterministic and tested against a golden corpus of scored games.
 - Statistics are **recomputed** from events, not stored as editable numbers. Aggregates are materialized views with an explicit refresh trigger.
-- `statsVersion` is pinned per published game. A change in the stats engine never silently rewrites history.
+- `statsVersion` is specified as pinned per published game, so a change in the stats engine never silently rewrites history. **Status:** not implemented; statistics are recomputed with the current engine, and no per-game version is stored.
 - Every statistic exposes its definition in the UI. If "ERA" here differs from the league's convention, the user must be able to see why.
 - Baseline metrics: batting line (AB, H, 2B, 3B, HR, BB, K, RBI, SB, CS), pitching line (IP, H, R, ER, BB, K, pitch count), fielding (PO, A, E, DP), standings. Sabermetric extensions are additive later — and must come with a definition, not a formula in a blog post.
 
@@ -396,6 +405,16 @@ This is slower than "the AI fixes it automatically". It is also the only version
 - Instanced meshes and LODs; the crowd of 18 players should cost less than the field does.
 - Mobile budgets: 60 fps desktop, a stable 30 fps on a mid-range Android, initial JS under 250 KB gzipped for the viewer route, first meaningful field paint under 2 s on 4G.
 - Replay from the event log is the same renderer as live, reading from a different source. One code path, two clocks.
+
+**Status (2026-12-05):** the shipped viewer has a 3D pitch view for synthetic
+trajectories and a 2D fallback; the full 3D field, animated fielding plays and
+the measured-telemetry path are not implemented. The interpolation, frame-rate,
+bundle-size and first-paint figures above are **targets, not measurements**:
+none has been benchmarked in the shipped viewer. The only measured performance
+evidence is the [SSE load and soak report](sse-load-2026-11-23.md). On narrow
+screens the league portal header hides the contract and record badges below the
+`2xl` breakpoint so the league name stays visible; that is a deliberate
+responsive priority, not a missing-data bug.
 
 ### 8.2 The uncomfortable truth about "live"
 
@@ -412,7 +431,7 @@ v1 ships the delayed render. The predictive path is a later, explicit product de
 
 ### 9.1 Latency budget
 
-Targets, not measurements. Nothing here has been benchmarked yet.
+Targets, not measurements. Nothing in this section, or in 8.1, has been benchmarked on production hardware or a real network. The viewer is implemented for Phase 1, but the budgets below remain unmeasured.
 
 | Stage | Budget |
 | --- | --- |
@@ -453,9 +472,9 @@ A subsystem with its own CLI (`olb-calibrate`), its own data model, and its own 
 
 ### 9.4 Storage, queues, observability
 
-- **Video**: MinIO/S3-compatible object storage. 40–60 GB per game for two 1080p60 streams at 6–8 Mbps. Retention default 7 days (Section 10). Raw video is never required for the fan experience.
+- **Video**: MinIO/S3-compatible object storage, when implemented. 40–60 GB per game for two 1080p60 streams at 6–8 Mbps. The 7-day retention target in Section 10 is not implemented. Raw video is never required for the fan experience.
 - **Queue**: BullMQ on Redis for ingest, recalibration, exports, and recomputation jobs. Redis Streams for gateway fan-out.
-- **Observability**: OpenTelemetry traces across capture → vision → API → gateway; metrics for frames processed, dropped frames, detection confidence distribution, WS lag, and recomputation duration. A `monitoring` compose profile bundles Prometheus and Grafana for operators who want it.
+- **Observability**: OpenTelemetry traces across capture → vision → API → gateway; metrics for frames processed, dropped frames, detection confidence distribution, stream lag, and recomputation duration. A `monitoring` compose profile is a **reserved name, not implemented**; there is no Prometheus, Grafana or OTel collector bundle yet. The API exposes health and metrics endpoints, and the SSE load harness is a script, not a monitoring stack.
 - **Backups**: nightly `pg_dump` plus object-storage lifecycle rules. A league losing a season of games to a dead SSD is a reputational failure of the project.
 
 ## 10. Privacy and minors
@@ -466,44 +485,71 @@ The target audience includes youth leagues. Children's data is not an edge case 
 
 | Field | Public default | Configurable |
 | --- | --- | --- |
-| Player name | Hidden (jersey number shown) | Yes, per player, with guardian consent |
-| Photo / likeness | Hidden | Yes, revocable |
+| Player name | Hidden (jersey number shown) | Yes, per player, with guardian consent (implemented) |
+| Photo / likeness | Hidden | Yes, revocable (backlog) |
 | Date of birth | Never public | No |
 | Position, jersey number | Public | Yes |
-| Video | Not public; 7-day retention | Yes, per league |
-| Per-player spatial telemetry | Aggregated publicly, identified internally | Yes |
+| Video | Not public; 7-day retention is a target | Not implemented |
+| Per-player spatial telemetry | Aggregated publicly, identified internally | Not implemented |
 
 **Rules:**
 
 - **No facial recognition, no biometric templates, no identity inference.** Not now, not behind a flag.
 - **Data minimization**: no field is collected "in case it is useful later".
-- **Consent is data**, not a policy PDF: a consent record per player, with guardian identity, scope, timestamp, and revocation.
-- **Right to erasure** has a documented implementation: identity fields are purgeable while aggregate statistics can be retained in de-identified form, with the trade-off stated to the user.
-- **Access control on video**: signed, short-lived URLs; every access logged.
+- **Consent is data**, not a policy PDF: a consent record per player, with guardian identity, scope, timestamp, and revocation. Implemented for name publication through an organisation admin; self-service consent is not implemented.
+- **Right to erasure** has a documented implementation: identity fields are purgeable while aggregate statistics can be retained in de-identified form, with the trade-off stated to the user. The admin `force` delete and the physical purge script exist; there is no self-service erasure workflow.
+- **Access control on video**: signed, short-lived URLs; every access logged. **Not implemented.**
 - **Jurisdiction notes**: GDPR (EU/UK), COPPA (US, under 13), LFPDPPP (Mexico), LGPD (Brazil). The defaults are chosen to satisfy the strictest common denominator rather than being configured per country.
-- **Breach response**: a written procedure, because "we would figure it out" is not a procedure.
+- **Breach response**: a written procedure, because "we would figure it out" is not a procedure. **Not implemented.**
 
 **Phase 1 implementation status:** public names are hidden by default, an
 organization admin records a guardian consent per player, revocation hides the
 name again, and public rosters and stats fall back to jersey number or position.
-The league is responsible for obtaining participant and guardian approval before
-that record is created; the platform does not verify the approval itself. Video
-retention, self-service consent, access logging and the erasure workflow remain
-specified but unbuilt.
+Free-text event fields are private and removed by the schema-derived public
+projection; default exports are pseudonymised; sensitive admin actions write an
+audit log ([ADR 0013](adr/0013-personal-data-in-the-event-log.md),
+[ADR 0016](adr/0016-database-integrity-and-audit.md)). The league is responsible
+for obtaining participant and guardian approval before that record is created;
+the platform does not verify the approval itself.
+
+**Not implemented, and gating a real league that uses video:**
+
+- 7-day video retention, signed short-lived URLs, access logs, the deletion path
+  and a written breach procedure. A league must not enable cameras until these
+  exist; video is deferred ([BL-08](../workspace/STATUS.md)).
+- Photo/likeness consent, self-service consent and self-service erasure.
+- A native-speaker copy review and a consent-backed pilot in a real league
+  ([BL-09](../workspace/STATUS.md)).
+
+**Residual re-identification risk.** Hiding names is not anonymisation. In a
+small league, jersey number, field position, a stable player ID, the public
+schedule, venue and box score can be correlated by anyone who knows the teams;
+a player can be re-identified from a handful of games. The current controls
+reduce casual exposure, not a determined correlation attack. A real-league
+privacy review must state this risk to leagues and decide whether additional
+controls (per-season pseudonyms, suppressing low-count splits, or delaying
+publication) are required ([AUD-PRIV-08](audit-2026-12-04.md)).
+
+Backups retain personal data until their retention window expires, so an erasure
+request completes only after the affected backups rotate.
 
 ## 11. Deployment and hardware
 
-### 11.1 Compose profiles
+### 11.1 Deployment profiles
 
-| Profile | Services | Target machine |
-| --- | --- | --- |
-| `basic` | API, Postgres, web | Any laptop, 2 vCPU / 2 GB |
-| `demo` | `basic` + seeded league + looping game | Same, used for evaluation |
-| `vision` | `basic` + GPU worker + camera ingest | Mini-PC with a discrete GPU |
-| `sim` | `basic` + Godot headless | Development machine |
-| `monitoring` | Prometheus, Grafana, OTel collector | Operational deployments |
+The profile table is maintained once, in the
+[README](../README.md#deployment-profiles). Short version: `basic` and `scaled`
+are the canonical packages in `olb-api/deploy`
+([ADR 0018](adr/0018-canonical-self-hosted-deployment.md)); `demo` is the seeded
+evaluation stack in this repository ([ADR 0017](adr/0017-demo-only-compose.md));
+`vision`, `sim` and `monitoring` are reserved names with no services
+([ADR 0005](adr/0005-deployment-profiles.md)). `basic` does not require Redis;
+`scaled` adds authenticated Redis, multiple API replicas and a Caddy gateway
+([ADR 0011](adr/0011-multi-replica-redis.md)).
 
-Profiles are additive and composable. Starting on `basic` and later adding `vision` must never require a data migration or a reinstall — that property is a test, not an aspiration.
+If `vision` and `sim` are built, they must remain additive: adding one must
+never require a data migration or a reinstall. That property is a test, not an
+aspiration, and no such test exists because the profiles do not exist yet.
 
 ### 11.2 Reference builds
 
@@ -534,11 +580,16 @@ Video dominates by two orders of magnitude. This is why retention is a product d
 
 ### 11.5 Operational reality
 
-A volunteer league administrator is not a sysadmin. Therefore: a documented single-command install, a health endpoint that says what is misconfigured in plain language, automatic TLS via a reverse proxy profile, and an upgrade path that states explicitly which versions can skip which releases.
+A volunteer league administrator is not a sysadmin. Therefore: a documented single-command install, a health endpoint that says what is misconfigured in plain language, automatic TLS via a reverse proxy profile, and an upgrade path that states explicitly which versions can skip which releases. **Status:** the canonical package has a one-shot migrate, health checks, Caddy TLS configuration and a documented `up.sh`; TLS with a real domain (ACME) and the `up.sh` path end to end are not verified.
 
-### 11.6 Hosted frontend (optional)
+### 11.6 Hosted frontend (not implemented)
 
-The web app can additionally be deployed to Cloudflare Workers, which is how the public demo is published. This is a hosting option for the frontend only: the API and Postgres remain self-hosted, and any future realtime gateway needs a stateful host. The demo build runs with no backend at all, replaying a recorded event log client-side. See [ADR 0001](adr/0001-cloudflare-deployment.md).
+[ADR 0001](adr/0001-cloudflare-deployment.md) proposed additionally deploying
+the web app to Cloudflare Workers via OpenNext. It was never implemented and is
+superseded by [ADR 0018](adr/0018-canonical-self-hosted-deployment.md). The
+supported deployment is self-hosted: Caddy terminates TLS in front of the
+Next.js server and the API. There is no public hosted demo; the demo runs
+locally with `./demo.sh up`.
 
 ## 12. Roadmap and exit criteria
 
@@ -550,7 +601,15 @@ The web app can additionally be deployed to Cloudflare Workers, which is how the
 | **3 · Pitch vision** | Calibration CLI, single/dual camera pitch tracking, proposal inbox | Plate location within a published tolerance on a physical field; calibration reproducible by a second person from docs alone | 8–12 wk |
 | **4 · Multi-camera** | PTP sync, triangulation at scale, batted-ball flight, player tracking | Research phase, no date committed | — |
 
-Phase 1's exit criterion replaces the usual "a league uses it", because there is no pilot league. A reproducible demo is verifiable by anyone who clones the repository, which is worth more to a portfolio than an unverifiable claim.
+Phase 1's exit criterion replaces the usual "a league uses it", because no real league has adopted it. A reproducible demo is verifiable by anyone who clones the repository, which is worth more to a portfolio than an unverifiable claim.
+
+**Status (2026-12-05):** Phase 0 and Phase 1 are complete for synthetic pilots.
+The 2026-11-23 runs scored a seeded nine-inning game, synced it after simulated
+connectivity loss and followed it live, with all P-01 to P-12 criteria met; the
+"phone" was an Android emulator (redroid), not a physical handset, and offline
+was simulated with browser network emulation, not airplane mode. Phases 2–4 have
+not started. The canonical deployment was built later and lives in
+`olb-api/deploy`; there is no production deployment and no real league.
 
 **Definition of done, every phase:** contract unchanged or explicitly versioned, tests for the new fold logic, docs updated, `basic` profile still boots, no feature that only works with a GPU.
 
@@ -574,7 +633,7 @@ Phase 1's exit criterion replaces the usual "a league uses it", because there is
 
 Deliberately unresolved; each becomes an ADR when decided.
 
-*Resolved:* frontend framework and hosting — Next.js 16 on Cloudflare Workers via OpenNext, API self-hosted. See [ADR 0001](adr/0001-cloudflare-deployment.md).
+*Resolved:* frontend hosting — Next.js 16 self-hosted behind Caddy, with the API and Postgres; the Cloudflare Workers plan was never implemented and is superseded by [ADR 0018](adr/0018-canonical-self-hosted-deployment.md).
 
 1. **Auth.** Local accounts with OIDC federation, or OIDC-only? Leagues may not have an identity provider.
 2. **Softball.** Same engine, different ball and field dimensions. The contract supports it; the question is whether v1 claims it.
