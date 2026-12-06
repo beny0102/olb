@@ -1,6 +1,6 @@
 # ADR 0001 — Frontend deployment target: Cloudflare Workers via OpenNext
 
-- **Status:** Accepted
+- **Status:** Superseded by ADR 0018
 - **Date:** 2026-11-01
 - **Deciders:** project maintainer
 - **Supersedes:** none

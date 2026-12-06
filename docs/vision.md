@@ -592,7 +592,7 @@ Architecture Decision Records in `docs/adr/`, one per irreversible or expensive-
 
 | ADR | Subject | Status |
 | --- | --- | --- |
-| [0001](adr/0001-cloudflare-deployment.md) | Frontend deployment target (Cloudflare Workers via OpenNext) | Accepted |
+| [0001](adr/0001-cloudflare-deployment.md) | Frontend deployment target (Cloudflare Workers via OpenNext) | Superseded by ADR 0018 |
 | [0002](adr/0002-repository-topology.md) | Repository topology: polyrepo with a published contract | Accepted |
 | [0003](adr/0003-build-order.md) | Build order: vertical slice before the full league ERP | Accepted |
 | [0004](adr/0004-data-contract.md) | Canonical data contract and versioning | Accepted |
@@ -609,6 +609,7 @@ Architecture Decision Records in `docs/adr/`, one per irreversible or expensive-
 | [0015](adr/0015-shared-baseball-domain.md) | Shared baseball domain in the contract package | Accepted |
 | [0016](adr/0016-database-integrity-and-audit.md) | Database integrity, append-only guards, migrations and audit log | Accepted |
 | [0017](adr/0017-demo-only-compose.md) | Canonical deploy in olb-api and a demo-only whitepaper compose | Accepted |
+| [0018](adr/0018-canonical-self-hosted-deployment.md) | Canonical self-hosted deployment: roles, migrations, TLS, backups and sessions | Accepted; supersedes 0001 |
 
 ### 15.2 Contract compatibility
 
