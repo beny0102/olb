@@ -9,6 +9,9 @@
 > deployment is now `olb-api/deploy` basic or scaled with generated secrets and
 > Caddy ([ADR 0018](adr/0018-canonical-self-hosted-deployment.md)); `up.sh`
 > remains the development path. The legacy scorer was never published.
+> Synthetic pilots followed on 2026-11-23, including the
+> [rollback drill](rollback-drill-2026-11-23.md) and the
+> [two-replica run](pilot-scaled-2026-11-23.md); there is still no real league.
 
 **Status:** merged and verified locally · 2026-11-21
 **Scope:** consolidate the standalone scorer into `olb-web`, deploy API and web

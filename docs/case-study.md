@@ -8,6 +8,9 @@
 > needs the `olb-contract` sibling at the matching tag. The ports and
 > process layout recorded here are historical; the canonical deployment is now
 > `olb-api/deploy` ([ADR 0018](adr/0018-canonical-self-hosted-deployment.md)).
+> Synthetic pilots followed on 2026-11-23, including the
+> [rollback drill](rollback-drill-2026-11-23.md) and the
+> [two-replica run](pilot-scaled-2026-11-23.md); there is still no real league.
 
 **Status:** implemented and verified locally · 2026-11-05
 **Scope:** the D4 deployment package. No new product features, no public URL
