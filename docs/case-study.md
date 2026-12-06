@@ -1,5 +1,14 @@
 # Case study: D4, a deployable OLB slice
 
+> **Errata / status as of 2026-12-05**
+> This is the D4 snapshot; its results are unchanged. The separate
+> `olb-scorer` process was later retired — scoring lives in `olb-web` at
+> `/score` ([score-merge case study](case-study-score-merge.md)). Its archived
+> tag `v0.1.0-legacy` is frozen on Next 16.4.3 and is not self-contained: it
+> needs the `olb-contract` sibling at the matching tag. The ports and
+> process layout recorded here are historical; the canonical deployment is now
+> `olb-api/deploy` ([ADR 0018](adr/0018-canonical-self-hosted-deployment.md)).
+
 **Status:** implemented and verified locally · 2026-11-05
 **Scope:** the D4 deployment package. No new product features, no public URL
 change, no tailnet change.

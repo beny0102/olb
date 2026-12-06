@@ -1,5 +1,15 @@
 # Case study: score merge and process deploy
 
+> **Errata / status as of 2026-12-05**
+> The recorded results are unchanged, but the Next.js version claim in the
+> limits is wrong for the archived tag: `v0.1.0-legacy` is on Next 16.4.3, the
+> version with the advisory; the upgrade to 16.4.6 happened on a local working
+> copy and never moved the tag or the archive. The legacy archive also needs
+> the `olb-contract` sibling and is not self-contained. The canonical
+> deployment is now `olb-api/deploy` basic or scaled with generated secrets and
+> Caddy ([ADR 0018](adr/0018-canonical-self-hosted-deployment.md)); `up.sh`
+> remains the development path. The legacy scorer was never published.
+
 **Status:** merged and verified locally · 2026-11-21
 **Scope:** consolidate the standalone scorer into `olb-web`, deploy API and web
 as plain processes, and retire the `:3002` scorer. No new product features.

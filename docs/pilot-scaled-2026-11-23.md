@@ -1,5 +1,15 @@
 # Scaled-stack pilot — 2026-11-23
 
+> **Errata / status as of 2026-12-05**
+> The recorded results below are unchanged. The "phone" was a redroid Android 14
+> emulator (1080×2340) in WebView Browser Tester, not a physical handset, and
+> "offline" was Chrome DevTools Protocol network emulation, not airplane mode.
+> The P-12 code-rollback half was covered later that day by the
+> [rollback drill](rollback-drill-2026-11-23.md). The scaled package is now
+> canonical in `olb-api/deploy` under [ADR 0018](adr/0018-canonical-self-hosted-deployment.md),
+> with authenticated Redis; the compose file in this report was an earlier
+> revision.
+
 **Result:** passes with reservations.
 **Scope:** Phase 1 exit path repeated on the two-replica package with synthetic
 data. No real league, no real PII and no production deployment.

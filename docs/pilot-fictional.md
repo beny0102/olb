@@ -7,6 +7,16 @@ no sustituye una prueba de carga y no crea consentimientos legales.
 y evidencia en [pilot-run-2026-11-23.md](pilot-run-2026-11-23.md): P-01 a P-11
 pasan; P-12 queda parcial porque no se ensayó el rollback de código.
 
+> **Errata / status as of 2026-12-05**
+> The script is preserved as written, but the actual runs did not use a physical
+> phone and did not enable airplane mode. The device was a redroid Android 14
+> emulator in WebView Browser Tester, and offline was simulated with Chrome
+> DevTools Protocol network emulation. Do not follow "airplane mode" or
+> "Network → Offline" literally; the reproducible path is the acceptance suite.
+> The P-12 code rollback was rehearsed later
+> ([drill](rollback-drill-2026-11-23.md)). See the errata in
+> [pilot-run-2026-11-23.md](pilot-run-2026-11-23.md).
+
 El objetivo es recorrer el criterio de salida de Fase 1 sin depender de una liga:
 un juego de nueve entradas anotado desde el teléfono, sincronizado desde el
 navegador offline y seguido en un segundo dispositivo. Todos los equipos,
