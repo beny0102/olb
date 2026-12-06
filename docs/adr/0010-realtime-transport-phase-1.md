@@ -1,10 +1,15 @@
 # ADR 0010 — Phase 1 realtime transport: SSE and polling
 
-- **Status:** Accepted
+- **Status:** Partially superseded by [ADR 0011](0011-multi-replica-redis.md) (multi-replica fan-out) and [ADR 0014](0014-contract-0-3.md) (SSE frames defined in the contract)
 - **Date:** 2026-11-23
 - **Deciders:** project maintainer
 - **Supersedes:** none
 - **Related:** ADR 0004 (data contract), ADR 0009 (scorer in web)
+
+**Status note (2026-12-05):** The SSE transport decision and the polling
+fallback stand. ADR 0011 removes the single-replica constraint for deployments
+that run the scaled package, and ADR 0014 defines the realtime frames in the
+contract, replacing the claim that wire payloads remain `GameState`.
 
 ## Context
 

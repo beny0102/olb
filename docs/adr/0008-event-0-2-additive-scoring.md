@@ -1,10 +1,16 @@
 # ADR 0008 — Additive event schema 0.2 and the scoring fold
 
-- **Status:** Accepted
+- **Status:** Amended by [ADR 0015](0015-shared-baseball-domain.md) (per-player box score shipped as unofficial)
 - **Date:** 2026-11-05
 - **Deciders:** project maintainer
 - **Supersedes:** none
 - **Source:** D2a scoring completion
+
+**Status note (2026-12-05):** ADR 0015 added the shared domain and the
+per-player box score to contract 0.4. The box score shipped as an explicitly
+unofficial projection, not as a change to event schema 0.2. The Consequences
+line that put per-player box scores out of scope is amended; the event schema
+decision in this ADR stands.
 
 ## Context
 
