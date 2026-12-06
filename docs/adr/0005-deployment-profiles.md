@@ -1,10 +1,16 @@
 # ADR 0005 — Deployment profiles and support matrix
 
-- **Status:** Accepted
+- **Status:** Partially superseded by [ADR 0017](0017-demo-only-compose.md) (demo-only compose) and [ADR 0018](0018-canonical-self-hosted-deployment.md) (canonical deployment)
 - **Date:** 2026-11-03
 - **Deciders:** project maintainer
 - **Supersedes:** none
 - **Source:** §11.1–11.5 of `docs/vision.md`
+
+**Status note (2026-12-05):** The profile names and the support boundary remain
+useful vocabulary. ADR 0017 replaces the `basic`/`demo` implementation in this
+repository with a demo-only compose file, and ADR 0018 makes `olb-api/deploy`
+the canonical production deployment. The implementation-status paragraph in this
+ADR is therefore historical.
 
 ## Context
 

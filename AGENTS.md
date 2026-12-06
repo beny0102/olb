@@ -2,17 +2,28 @@
 
 ## Scope
 
-This repository holds design documents, ADRs, compose profiles and the
-acceptance suite. There is no runnable product code here; implementation lives
-in `../olb-api`, `../olb-web` and `../olb-scorer`.
+This repository holds design documents, ADRs, the demo compose file, the
+cross-repository acceptance suite and workspace documentation. There is no
+runnable product code here; implementation lives in `../olb-api`,
+`../olb-web` and `../olb-contract`. `../olb-scorer` is retired: it is kept at
+tag `v0.1.0-legacy` for legacy draft export only and is not started by any
+current profile.
+
+The contract is consumed from a sibling `../olb-contract` checkout pinned by
+annotated tag in CI (ADR 0019). The acceptance suite in `acceptance/` is the
+cross-repository integration gate and runs nightly; `./demo.sh up` starts the
+demo compose.
 
 ## Documentation rules
 
 - Hard-to-reverse decisions get an ADR in `docs/adr/`; do not rewrite a
-  published ADR, supersede it.
+  published ADR, supersede it. A status line and a dated status note may record
+  a supersession or amendment without changing the decision text.
 - The deployment profiles (`basic`, `demo`, reserved `vision` and `sim`) are
   documented as stated intention; do not describe unbuilt features as shipped.
-- Conventional Commits; sign-off (DCO).
+  The canonical deployment is `../olb-api/deploy`; the compose file here is
+  demo-only (ADR 0017, ADR 0018).
+- Conventional Commits; sign-off (DCO), checked by CI for new commits.
 
 ## Language
 

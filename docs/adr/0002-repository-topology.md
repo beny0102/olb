@@ -1,9 +1,17 @@
 # ADR 0002 — Repository topology: polyrepo with a published contract
 
-- **Status:** Accepted
+- **Status:** Partially superseded by [ADR 0019](0019-contract-distribution-and-ci.md) (distribution, CI, bootstrap)
 - **Date:** 2026-11-01
 - **Deciders:** project maintainer
 - **Supersedes:** the monorepo assumption in early drafts of §12 and §15.1
+
+**Status note (2026-12-05):** The polyrepo layout and the contract as the
+compatibility surface still stand. ADR 0019 replaces the distribution and
+tooling parts of this ADR: the contract is distributed by annotated git tags
+and a `file:../olb-contract` sibling checkout rather than npm and PyPI; each
+repository keeps its own CI instead of using shared workflows; and there is no
+`bootstrap.sh`. The release train and the acceptance suite as the integration
+gate remain.
 
 ## Context
 

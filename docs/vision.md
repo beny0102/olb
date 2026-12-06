@@ -652,15 +652,15 @@ Architecture Decision Records in `docs/adr/`, one per irreversible or expensive-
 | ADR | Subject | Status |
 | --- | --- | --- |
 | [0001](adr/0001-cloudflare-deployment.md) | Frontend deployment target (Cloudflare Workers via OpenNext) | Superseded by ADR 0018 |
-| [0002](adr/0002-repository-topology.md) | Repository topology: polyrepo with a published contract | Accepted |
+| [0002](adr/0002-repository-topology.md) | Repository topology: polyrepo with a published contract | Accepted; partially superseded by 0019 (distribution, CI, bootstrap) |
 | [0003](adr/0003-build-order.md) | Build order: vertical slice before the full league ERP | Accepted |
 | [0004](adr/0004-data-contract.md) | Canonical data contract and versioning | Accepted |
-| [0005](adr/0005-deployment-profiles.md) | Deployment profiles and support matrix | Accepted; implementation superseded in part by 0017 |
+| [0005](adr/0005-deployment-profiles.md) | Deployment profiles and support matrix | Accepted; implementation superseded in part by 0017 and 0018 |
 | [0006](adr/0006-licensing.md) | Licensing and contribution model (Apache-2.0 + DCO) | Accepted |
 | [0007](adr/0007-client-event-ids-and-revisions.md) | Client event IDs and revisions | Accepted |
-| [0008](adr/0008-event-0-2-additive-scoring.md) | Event contract 0.2 additive scoring | Accepted |
+| [0008](adr/0008-event-0-2-additive-scoring.md) | Event contract 0.2 additive scoring | Accepted; amended by 0015 (per-player box score) |
 | [0009](adr/0009-consolidate-scorer-into-web.md) | Consolidate the scorekeeper into the web app | Accepted |
-| [0010](adr/0010-realtime-transport-phase-1.md) | Phase 1 realtime transport: SSE and polling | Accepted |
+| [0010](adr/0010-realtime-transport-phase-1.md) | Phase 1 realtime transport: SSE and polling | Accepted; partially superseded by 0011 and 0014 |
 | [0011](adr/0011-multi-replica-redis.md) | Multi-replica API with Redis Pub/Sub and a Caddy gateway | Accepted |
 | [0012](adr/0012-i18n-cookie-catalog.md) | Cookie-selected locale with a flat message catalog | Accepted |
 | [0013](adr/0013-personal-data-in-the-event-log.md) | Personal data in the event log | Accepted |
@@ -669,6 +669,7 @@ Architecture Decision Records in `docs/adr/`, one per irreversible or expensive-
 | [0016](adr/0016-database-integrity-and-audit.md) | Database integrity, append-only guards, migrations and audit log | Accepted |
 | [0017](adr/0017-demo-only-compose.md) | Canonical deploy in olb-api and a demo-only whitepaper compose | Accepted |
 | [0018](adr/0018-canonical-self-hosted-deployment.md) | Canonical self-hosted deployment: roles, migrations, TLS, backups and sessions | Accepted; supersedes 0001 |
+| [0019](adr/0019-contract-distribution-and-ci.md) | Contract distribution and CI: annotated tags, a sibling checkout and per-repository workflows | Accepted; supersedes 0002 in part |
 
 ### 15.2 Contract compatibility
 
