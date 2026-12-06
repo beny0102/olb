@@ -3,12 +3,14 @@
 **Updated:** 2026-12-05
 **Phase:** 1 (scorekeeping) complete for synthetic pilots, including i18n, SSE
 load coverage and the two-replica run. No real league and no production deploy.
+Hardening phases 0–7 are implemented on `hardening/fase-*` branches; Phase 8
+documentation is on `hardening/fase-8`.
 
 ## Repositories
 
 | Repository | Branch | State |
 | --- | --- | --- |
-| `olb-contract` | `main` | pushed; tag `v0.2.0` |
+| `olb-contract` | `main` | pushed; tag `v0.4.0` |
 | `olb-api` | `main` | pushed; `a9bdd4d` (SSE budget) |
 | `olb-web` | `main` | pushed; `cc3ed39` (i18n) |
 | `olb-whitepaper` | `main` | pushed; `2439b4e` (release evidence) |
@@ -37,12 +39,16 @@ verified on `hardening/fase-5` in `olb-web`, `olb-api` and this repository,
 pending approval. Phase 6 (code quality) is implemented and verified on
 `hardening/fase-6` in `olb-web`, `olb-api` and `olb-contract`, pending approval.
 Phase 7 (deploy and ops) is implemented and verified on `hardening/fase-7` in
-`olb-api`, `olb-web` and this repository, pending approval; Phase 8
-(documentation) is next. The audit verdict, findings register and phase plan
-are in [`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Phase 0
-covered pilot dump protection, an ephemeral test stack, the full API and web
-suites and builds, CI Postgres/Redis and a contract pin, non-blocking lint, the
-181-item register and the versioned workspace files.
+`olb-api`, `olb-web` and this repository, pending approval. Phase 8
+(documentation) is implemented on `hardening/fase-8` in `olb-whitepaper`,
+pending approval and parallel with the ADR cleanup; README, vision, the release
+procedure, the scaled-plan paths, pilot errata, the design brief, the archives
+README and the documentation rows were updated. The audit verdict, findings
+register and phase plan are in
+[`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md). Phase 0 covered
+pilot dump protection, an ephemeral test stack, the full API and web suites and
+builds, CI Postgres/Redis and a contract pin, non-blocking lint, the 181-item
+register and the versioned workspace files.
 
 ## Verification (2026-12-05, Phase 7)
 
@@ -289,11 +295,11 @@ release notes.
 
 ## Next step
 
-Review and approve the Phase 1 `hardening/fase-1`, Phase 2 `hardening/fase-2`,
-Phase 3 `hardening/fase-3`, Phase 4 `hardening/fase-4`, Phase 5
-`hardening/fase-5`, Phase 6 `hardening/fase-6` and Phase 7 `hardening/fase-7`
-branches, then merge and push them, confirm the GitHub Actions runs and create
-the contract tags `v0.3.0` and `v0.4.0` on merge. Start Phase 8 (documentation)
-from the register in [`../docs/audit-2026-12-04.md`](../docs/audit-2026-12-04.md).
+Review and approve the Phase 8 `hardening/fase-8` documentation branch together
+with the parallel ADR worktree, then review the remaining hardening branches
+(Phase 1 `hardening/fase-1` through Phase 7 `hardening/fase-7`), merge and push,
+confirm the GitHub Actions runs and create the contract tags `v0.3.0` and
+`v0.4.0` on merge. Then cut `v0.1.0-rc.4` with
+[`../docs/release-phase-1.md`](../docs/release-phase-1.md).
 Before a real league, close BL-09 (native-speaker copy review and a
 consent-backed pilot); BL-08 remains deferred.

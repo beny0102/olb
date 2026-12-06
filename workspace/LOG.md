@@ -5,6 +5,15 @@ lives in each repository's git log.
 
 ## 2026-12-05
 
+- Completed Phase 8 documentation truth on `hardening/fase-8` in
+  `olb-whitepaper` (commits `6d26bab`, `3dd5a69`, `f7f3528`, `c0091a8`,
+  `0b98f14`, `a9a9a96`): README status, profiles, contract distribution,
+  privacy and contributing; vision status, privacy gaps and backlog statuses;
+  the rc.4 release procedure and release-notes location; `src/games` paths in
+  the scaled plan; dated pilot and case-study errata; the design brief header
+  and archives README (both outside git); and 20 Phase 8 audit rows. The ADR
+  cleanup runs on the parallel worktree. Remote acceptance CI was not run in
+  this phase.
 - Verified Phase 7 deploy and operations on `hardening/fase-7` in `olb-api`,
   `olb-web` and `olb-whitepaper`. API: canonical deploy packages with owner and
   runtime Postgres roles, TLS gateway, generated secrets, backup encryption and
