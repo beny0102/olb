@@ -117,7 +117,7 @@ flowchart LR
 | Vision | Python, OpenCV, Ultralytics YOLO, custom triangulation | Full CV framework, cloud inference | The hard part is calibration and math, not the detector |
 | Simulator | Godot 4 headless | Blender scripting | Real-time deterministic physics, scriptable export, runs headless |
 | Viewer | Next.js + React Three Fiber | Unity WebGL, Babylon.js | Web-native, component model, small team velocity |
-| Scorer UI | Next.js responsive app with IndexedDB, implemented at `/score` | Native app | Installable, offline-capable, one codebase |
+| Scorer UI | Next.js PWA, implemented at `/score` | Native app | Installable, offline-capable, one codebase |
 | Packaging | Docker Compose with profiles | Kubernetes | A league administrator must be able to run this |
 
 ## 5. The canonical data contract
