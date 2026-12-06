@@ -1,9 +1,16 @@
 # Multi-replica scaling plan
 
-- **Status:** Accepted and implemented; see ADR 0011 and `deploy/docker-compose.scaled.yml`
+- **Status:** Accepted and implemented; see ADR 0011 and
+  `olb-api/deploy/docker-compose.scaled.yml`
 - **Date:** 2026-11-23
+- **Status reviewed:** 2026-12-05 — implemented; the canonical scaled package
+  now lives in `olb-api/deploy` under ADR 0018, with authenticated Redis. The
+  two-replica pilot and the SSE load run are recorded in
+  [`pilot-scaled-2026-11-23.md`](pilot-scaled-2026-11-23.md) and
+  [`sse-load-2026-11-23.md`](sse-load-2026-11-23.md).
 - **Scope:** `olb-api`, `olb-web`, `olb-whitepaper` deployment docs
-- **Related:** ADR 0010 (SSE plus polling, one replica), ADR 0004 (contract)
+- **Related:** ADR 0010 (SSE plus polling, one replica), ADR 0004 (contract),
+  ADR 0018 (canonical deployment)
 
 ## Goal
 
@@ -119,7 +126,10 @@ cross-replica event fan-out, login limits or restart behavior.
 
 **Files:** `olb-api/src/games/game-stream.service.ts`,
 `olb-api/src/games/games.service.ts`, `olb-api/src/games/games.controller.ts`,
-new `olb-api/src/realtime/*`, `olb-web/src/components/live-game.tsx`, tests.
+new `olb-api/src/games/game-stream.bus.ts` and
+`olb-api/src/games/sse-connections.service.ts`,
+`olb-web/src/components/live-game.tsx`, tests. There is no `src/realtime/`
+directory in the API.
 
 **Acceptance:**
 
@@ -267,7 +277,10 @@ API_REPLICAS=2
 - **Migration races.** Advisory lock or one-shot migration is mandatory before
   two replicas start.
 
-## Open decisions before implementation
+## Decisions taken
+
+The open questions below were closed when ADR 0011 was accepted; they are kept
+as the rationale, not as pending work.
 
 1. **Redis vs Postgres LISTEN/NOTIFY.** Recommendation: Redis, matching the
    whitepaper and keeping notifications small.
